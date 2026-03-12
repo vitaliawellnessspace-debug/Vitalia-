@@ -1,0 +1,2157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Vitālia · Sistema de Gestión</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --olive:#5C6B3A; --olive-light:#7A8F4E; --olive-dark:#3D4728;
+  --cream:#F5F0E8; --cream-dark:#EDE6D6; --sand:#D4C5A9; --bark:#8B7355;
+  --text:#2C2C2C; --muted:#7A7A7A; --white:#fff;
+  --red:#C0392B; --red-l:#FADBD8; --green:#27AE60; --green-l:#D5F5E3;
+  --amber:#E67E22; --amber-l:#FDEBD0; --blue:#2980B9; --blue-l:#D6EAF8;
+  --purple:#8E44AD; --purple-l:#F5EEF8;
+  --sh:0 2px 12px rgba(0,0,0,.08); --sh-lg:0 8px 32px rgba(0,0,0,.13);
+  --r:12px; --r-sm:8px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Jost',sans-serif;background:var(--cream);color:var(--text);min-height:100vh}
+.app{display:flex;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{width:240px;min-width:240px;background:var(--olive-dark);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;overflow-y:auto}
+.sb-logo{padding:26px 22px 18px;border-bottom:1px solid rgba(255,255,255,.1)}
+.sb-brand{font-family:'Cormorant Garamond',serif;font-size:26px;color:var(--cream);letter-spacing:2px}
+.sb-brand span{font-style:italic;color:var(--sand)}
+.sb-sub{font-size:9px;color:rgba(255,255,255,.35);letter-spacing:3px;text-transform:uppercase;margin-top:2px}
+.sb-offline{font-size:10px;padding:3px 8px;background:rgba(255,255,255,.08);border-radius:10px;color:rgba(255,255,255,.5);margin-top:6px;display:inline-block}
+.sb-offline.online{background:rgba(39,174,96,.2);color:#7dcea0}
+nav{padding:14px 0;flex:1}
+.nav-sec{font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:rgba(255,255,255,.3);padding:10px 22px 5px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 22px;color:rgba(255,255,255,.6);cursor:pointer;font-size:13px;font-weight:400;transition:all .2s;border-left:3px solid transparent}
+.nav-item:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav-item.active{background:rgba(255,255,255,.1);color:#fff;border-left-color:var(--sand);font-weight:500}
+.nav-item .ico{font-size:15px;width:20px;text-align:center}
+.sb-footer{padding:14px 22px;border-top:1px solid rgba(255,255,255,.1);font-size:10px;color:rgba(255,255,255,.25)}
+
+/* MAIN */
+.main{margin-left:240px;flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{background:#fff;border-bottom:1px solid var(--cream-dark);padding:0 30px;height:58px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.tb-title{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;color:var(--olive-dark)}
+.tb-right{display:flex;align-items:center;gap:10px}
+.date-badge{background:var(--cream-dark);color:var(--bark);font-size:11px;padding:4px 12px;border-radius:20px;font-weight:500}
+.content{padding:26px 30px;flex:1}
+.page{display:none}.page.active{display:block}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:24px}
+.stat{background:#fff;border-radius:var(--r);padding:18px;box-shadow:var(--sh);border-left:4px solid var(--olive)}
+.stat.amber{border-left-color:var(--amber)}.stat.red{border-left-color:var(--red)}.stat.blue{border-left-color:var(--blue)}.stat.purple{border-left-color:var(--purple)}
+.stat-lbl{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.stat-val{font-size:27px;font-weight:600;line-height:1}
+.stat-sub{font-size:11px;color:var(--muted);margin-top:3px}
+
+/* SECTION HDR */
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px}
+.sec-title{font-family:'Cormorant Garamond',serif;font-size:21px;color:var(--olive-dark);font-weight:600}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 17px;border-radius:var(--r-sm);font-family:'Jost',sans-serif;font-size:13px;font-weight:500;cursor:pointer;border:none;transition:all .18s;text-decoration:none}
+.btn-primary{background:var(--olive);color:#fff}.btn-primary:hover{background:var(--olive-dark)}
+.btn-secondary{background:#fff;color:var(--text);border:1px solid var(--sand)}.btn-secondary:hover{background:var(--cream)}
+.btn-danger{background:var(--red);color:#fff}.btn-danger:hover{background:#a93226}
+.btn-purple{background:var(--purple);color:#fff}
+.btn-sm{padding:6px 12px;font-size:12px}
+.ico-btn{padding:6px;border-radius:7px;background:var(--cream-dark);color:var(--bark);border:none;cursor:pointer;font-size:13px;transition:all .15s}
+.ico-btn:hover{background:var(--sand)}
+
+/* TABLE */
+.tbl-wrap{background:#fff;border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
+.tbl-toolbar{padding:12px 18px;border-bottom:1px solid var(--cream-dark);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.search-inp{flex:1;min-width:180px;padding:8px 13px;border:1px solid var(--sand);border-radius:var(--r-sm);font-family:'Jost',sans-serif;font-size:13px;background:var(--cream);outline:none}
+.search-inp:focus{border-color:var(--olive-light);background:#fff}
+.fil-sel{padding:8px 11px;border:1px solid var(--sand);border-radius:var(--r-sm);font-family:'Jost',sans-serif;font-size:13px;background:var(--cream);outline:none;cursor:pointer}
+table{width:100%;border-collapse:collapse}
+th{background:var(--cream-dark);padding:10px 15px;text-align:left;font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+td{padding:12px 15px;border-bottom:1px solid var(--cream-dark);font-size:13px;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafaf7}
+
+/* BADGES */
+.badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600}
+.b-green{background:var(--green-l);color:#1E8449}.b-red{background:var(--red-l);color:var(--red)}
+.b-amber{background:var(--amber-l);color:#A04000}.b-blue{background:var(--blue-l);color:#1A5276}
+.b-gray{background:#F0F0F0;color:#666}.b-purple{background:var(--purple-l);color:var(--purple)}
+
+/* MODAL */
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000;display:none;align-items:center;justify-content:center;padding:16px}
+.modal-ov.open{display:flex}
+.modal{background:#fff;border-radius:16px;width:100%;max-width:700px;max-height:92vh;overflow-y:auto;box-shadow:var(--sh-lg);animation:mIn .22s ease}
+@keyframes mIn{from{transform:scale(.96) translateY(8px);opacity:0}to{transform:none;opacity:1}}
+.modal-xl{max-width:900px}
+.m-hdr{padding:22px 26px 14px;border-bottom:1px solid var(--cream-dark);display:flex;align-items:center;justify-content:space-between}
+.m-title{font-family:'Cormorant Garamond',serif;font-size:21px;color:var(--olive-dark);font-weight:600}
+.m-close{background:none;border:none;font-size:19px;cursor:pointer;color:var(--muted);padding:3px 6px;border-radius:5px}
+.m-close:hover{background:var(--cream-dark)}
+.m-body{padding:22px 26px}
+.m-footer{padding:14px 26px 22px;display:flex;gap:10px;justify-content:flex-end;border-top:1px solid var(--cream-dark)}
+
+/* FORM */
+.fg{display:flex;flex-direction:column;gap:5px}
+.fg-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fg.full{grid-column:1/-1}
+.f-lbl{font-size:11px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+.f-ctrl{padding:9px 12px;border:1px solid var(--sand);border-radius:var(--r-sm);font-family:'Jost',sans-serif;font-size:13px;color:var(--text);background:var(--cream);outline:none;transition:border-color .2s;width:100%}
+.f-ctrl:focus{border-color:var(--olive);background:#fff}
+textarea.f-ctrl{resize:vertical;min-height:72px}
+.f-hint{font-size:11px;color:var(--muted);margin-top:2px}
+.f-sec{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--olive);font-weight:600;margin:18px 0 10px;padding-bottom:5px;border-bottom:1px solid var(--cream-dark)}
+
+/* PLAN CARDS */
+.plan-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-bottom:10px}
+.plan-card{border:2px solid var(--sand);border-radius:var(--r);padding:14px;cursor:pointer;transition:all .15s;background:#fff}
+.plan-card:hover{border-color:var(--olive-light);background:var(--cream)}
+.plan-card.selected{border-color:var(--olive);background:rgba(92,107,58,.08)}
+.plan-cat{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.plan-name{font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px}
+.plan-desc{font-size:11px;color:var(--muted);margin-bottom:8px;line-height:1.4}
+.plan-price{font-size:17px;font-weight:700;color:var(--olive-dark)}
+
+/* SIGNATURE */
+.sig-box{border:2px dashed var(--sand);border-radius:var(--r);background:#fff;overflow:hidden}
+.sig-cv{width:100%;height:160px;display:block;cursor:crosshair;touch-action:none}
+.sig-bar{display:flex;gap:8px;padding:7px 12px;border-top:1px solid var(--cream-dark);background:var(--cream);align-items:center}
+
+/* CONTRACT */
+.contract-view{background:#fff;border:1px solid var(--sand);border-radius:var(--r);padding:28px;font-size:12.5px;line-height:1.9;max-height:380px;overflow-y:auto;font-family:'Times New Roman',serif}
+.contract-view h1{font-family:'Cormorant Garamond',serif;font-size:18px;text-align:center;color:var(--olive-dark);margin-bottom:6px}
+.contract-view h2{font-family:'Cormorant Garamond',serif;font-size:14px;color:var(--olive-dark);text-align:center;margin:16px 0 8px}
+.contract-view .field{font-weight:700;border-bottom:1px solid #999;padding:0 4px;min-width:60px;display:inline-block}
+.contract-view .clause{margin-bottom:8px}
+.contract-view .clause-num{font-weight:700;color:var(--olive-dark)}
+
+/* INBODY CHART */
+.prog-bar-wrap{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.prog-bar-lbl{font-size:12px;width:140px;flex-shrink:0;color:var(--muted)}
+.prog-bar-track{flex:1;background:var(--cream-dark);border-radius:6px;height:10px;overflow:hidden}
+.prog-bar-fill{height:100%;border-radius:6px;transition:width .6s ease;background:var(--olive)}
+.prog-bar-fill.fat{background:var(--red)}.prog-bar-fill.water{background:var(--blue)}.prog-bar-fill.muscle{background:var(--green)}
+.prog-bar-val{font-size:12px;font-weight:600;width:60px;text-align:right;flex-shrink:0}
+.ib-card{background:#fff;border-radius:var(--r);padding:20px;box-shadow:var(--sh);margin-bottom:14px}
+.ib-date{font-size:11px;color:var(--muted);margin-bottom:14px}
+.ib-delta{font-size:11px;font-weight:600;margin-left:4px}
+.ib-delta.pos{color:var(--green)}.ib-delta.neg{color:var(--red)}.ib-delta.neut{color:var(--muted)}
+
+/* PROGRESS CHART */
+.chart-wrap{background:#fff;border-radius:var(--r);padding:20px;box-shadow:var(--sh);margin-bottom:16px}
+.chart-title{font-size:13px;font-weight:600;margin-bottom:14px;color:var(--olive-dark)}
+svg.chart{width:100%;height:200px}
+
+/* ALERT CARD */
+.a-card{display:flex;align-items:flex-start;gap:11px;padding:13px 15px;border-radius:var(--r-sm);margin-bottom:9px}
+.a-card.danger{background:var(--red-l);border-left:3px solid var(--red)}
+.a-card.warning{background:var(--amber-l);border-left:3px solid var(--amber)}
+.a-card.info{background:var(--blue-l);border-left:3px solid var(--blue)}
+.a-card.success{background:var(--green-l);border-left:3px solid var(--green)}
+
+/* COLLAB CARDS */
+.cc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.cc{background:#fff;border-radius:var(--r);padding:18px;box-shadow:var(--sh);border-top:3px solid var(--olive)}
+.cc.sal{border-top-color:var(--blue)}.cc.mix{border-top-color:var(--amber)}
+.cc-stat{display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-bottom:1px solid var(--cream-dark)}
+.cc-stat:last-child{border-bottom:none}
+
+/* MINI LIST */
+.ml{background:#fff;border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
+.ml-hdr{padding:13px 16px;border-bottom:1px solid var(--cream-dark);font-size:13px;font-weight:600;color:var(--olive-dark);display:flex;align-items:center;justify-content:space-between}
+.ml-item{padding:10px 16px;border-bottom:1px solid var(--cream-dark);font-size:13px;display:flex;align-items:center;gap:9px}
+.ml-item:last-child{border-bottom:none}
+.ava{width:31px;height:31px;border-radius:50%;background:var(--olive);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0}
+.ava.red{background:var(--red)}.ava.amber{background:var(--amber)}.ava.blue{background:var(--blue)}.ava.purple{background:var(--purple)}
+
+/* TABS */
+.tabs{display:flex;border-bottom:2px solid var(--cream-dark);margin-bottom:18px}
+.tab-btn{padding:9px 18px;font-family:'Jost',sans-serif;font-size:13px;font-weight:500;background:none;border:none;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .2s}
+.tab-btn.active{color:var(--olive-dark);border-bottom-color:var(--olive);font-weight:600}
+.tab-c{display:none}.tab-c.active{display:block}
+
+/* DASH 2COL */
+.d2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+
+/* EMPTY */
+.empty{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty .ico{font-size:38px;margin-bottom:10px}
+
+/* CHIP */
+.chip{display:inline-block;padding:2px 8px;background:var(--cream-dark);color:var(--bark);border-radius:11px;font-size:11px;margin:2px}
+
+/* WA PREVIEW */
+.wa-bg{background:#ECE5DD;border-radius:var(--r);padding:14px}
+.wa-bubble{background:#DCF8C6;border-radius:12px 12px 2px 12px;padding:10px 13px;font-size:12.5px;line-height:1.6;max-width:85%;margin-left:auto;white-space:pre-wrap;color:#111;box-shadow:0 1px 2px rgba(0,0,0,.1)}
+
+/* COLLAB ROWS IN FORM */
+.cr{display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--cream);border-radius:var(--r-sm);margin-bottom:7px}
+.cr select,.cr input{flex:1;padding:6px 9px;border:1px solid var(--sand);border-radius:6px;font-family:'Jost',sans-serif;font-size:12.5px;background:#fff;outline:none}
+
+/* RADIO/CHECK */
+.radio-row{display:flex;gap:16px;flex-wrap:wrap;margin-top:4px}
+.radio-opt{display:flex;align-items:center;gap:5px;font-size:13px;cursor:pointer}
+.radio-opt input{width:15px;height:15px;accent-color:var(--olive)}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-thumb{background:var(--sand);border-radius:3px}
+
+/* OFFLINE TOAST */
+.toast{position:fixed;bottom:20px;right:20px;z-index:9999;padding:10px 18px;background:var(--olive-dark);color:#fff;border-radius:var(--r-sm);font-size:13px;box-shadow:var(--sh-lg);opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.show{opacity:1}
+
+/* MOBILE BOTTOM NAV */
+.mob-nav{display:none}
+.mob-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:199}
+.mob-overlay.open{display:block}
+.mob-drawer{position:fixed;bottom:0;left:0;right:0;background:var(--olive-dark);z-index:200;border-radius:20px 20px 0 0;padding:16px;transform:translateY(100%);transition:transform .28s ease;max-height:80vh;overflow-y:auto}
+.mob-drawer.open{transform:translateY(0)}
+.mob-drawer-handle{width:36px;height:4px;background:rgba(255,255,255,.3);border-radius:2px;margin:0 auto 16px}
+.mob-menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mob-menu-btn{display:flex;flex-direction:column;align-items:center;gap:5px;padding:14px 10px;background:rgba(255,255,255,.08);border:none;border-radius:12px;color:#fff;font-family:'Jost',sans-serif;font-size:12px;cursor:pointer;text-align:center}
+.mob-menu-btn .ico{font-size:22px}
+.mob-menu-btn.active{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.25)}
+.mob-menu-btn:active{transform:scale(.96)}
+.mob-sys-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.12)}
+.mob-sys-btn{padding:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:10px;color:rgba(255,255,255,.7);font-family:'Jost',sans-serif;font-size:11px;cursor:pointer;text-align:center}
+
+@media(max-width:900px){
+  .sidebar{display:none}
+  .main{margin-left:0;padding-bottom:70px}
+  .content{padding:14px 14px 80px}
+  .topbar{padding:0 14px}
+  .fg-grid{grid-template-columns:1fr}
+  .d2{grid-template-columns:1fr}
+  .plan-grid{grid-template-columns:1fr}
+
+  /* Bottom nav bar */
+  .mob-nav{
+    display:flex;
+    position:fixed;bottom:0;left:0;right:0;
+    background:var(--olive-dark);
+    z-index:150;
+    padding:6px 0 env(safe-area-inset-bottom,6px);
+    box-shadow:0 -2px 12px rgba(0,0,0,.2);
+  }
+  .mob-nav-btn{
+    flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
+    padding:6px 4px;background:none;border:none;color:rgba(255,255,255,.5);
+    font-family:'Jost',sans-serif;font-size:9px;cursor:pointer;
+  }
+  .mob-nav-btn .ico{font-size:20px}
+  .mob-nav-btn.active{color:#fff}
+  .mob-nav-btn span{display:block}
+/* AGENDA */
+.agenda-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.agenda-grid{display:grid;min-width:700px;border-radius:var(--r);overflow:hidden;box-shadow:var(--sh);background:#fff}
+.ag-header{display:grid;background:var(--olive-dark);color:#fff;font-size:11px;font-weight:600;letter-spacing:.8px;text-transform:uppercase}
+.ag-hcell{padding:10px 8px;text-align:center;border-right:1px solid rgba(255,255,255,.1)}
+.ag-hcell:last-child{border-right:none}
+.ag-timecol{background:var(--cream-dark);padding:10px 8px;font-size:11px;font-weight:600;color:var(--muted);text-align:right;border-right:1px solid var(--sand);white-space:nowrap;vertical-align:top;padding-top:12px}
+.ag-row{display:grid;border-bottom:1px solid var(--cream-dark)}
+.ag-row:last-child{border-bottom:none}
+.ag-row.break-time{background:repeating-linear-gradient(45deg,transparent,transparent 4px,rgba(0,0,0,.02) 4px,rgba(0,0,0,.02) 8px)}
+.ag-cell{padding:4px;border-right:1px solid var(--cream-dark);min-height:56px;vertical-align:top;position:relative}
+.ag-cell:last-child{border-right:none}
+.ag-slot{border-radius:6px;padding:4px 6px;margin-bottom:3px;font-size:11px;cursor:pointer;transition:opacity .15s;position:relative}
+.ag-slot:hover{opacity:.85}
+.ag-slot .sl-name{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ag-slot .sl-sub{font-size:10px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ag-add{width:100%;padding:3px;background:none;border:1px dashed var(--sand);border-radius:6px;color:var(--muted);font-size:11px;cursor:pointer;margin-top:2px;transition:all .15s}
+.ag-add:hover{background:var(--cream);border-color:var(--olive-light);color:var(--olive)}
+.ag-capacity{position:absolute;top:4px;right:4px;font-size:9px;font-weight:700;color:var(--muted)}
+.ag-capacity.full{color:var(--red)}
+.slot-c0{background:#E8F5E9;color:#1B5E20}
+.slot-c1{background:#E3F2FD;color:#0D47A1}
+.slot-c2{background:#FFF3E0;color:#E65100}
+.slot-c3{background:#F3E5F5;color:#4A148C}
+.slot-c4{background:#FCE4EC;color:#880E4F}
+.slot-c5{background:#E0F7FA;color:#006064}
+.ag-week-nav{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.ag-week-lbl{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600;color:var(--olive-dark);flex:1}
+.ag-today-col{background:rgba(92,107,58,.04)}
+.pilates-row{background:rgba(142,68,173,.04)}
+
+<div class="app">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-brand">Vit<span>ā</span>lia</div>
+    <div class="sb-sub">Wellness Space</div>
+    <div class="sb-offline" id="netStatus">● Sin conexión</div>
+  </div>
+  <nav>
+    <div class="nav-sec">Principal</div>
+    <div class="nav-item active" onclick="go('dashboard')"><span class="ico">🏠</span><span>Dashboard</span></div>
+    <div class="nav-item" onclick="go('agenda')"><span class="ico">📅</span><span>Agenda</span></div>
+    <div class="nav-item" onclick="go('clientes')"><span class="ico">👤</span><span>Clientes</span></div>
+    <div class="nav-item" onclick="go('cobros')"><span class="ico">💰</span><span>Cobros</span></div>
+    <div class="nav-sec">Evaluaciones</div>
+    <div class="nav-item" onclick="go('evaluaciones')"><span class="ico">📊</span><span>InBody & Progreso</span></div>
+    <div class="nav-sec">Gestión</div>
+    <div class="nav-item" onclick="go('colaboradores')"><span class="ico">🤝</span><span>Colaboradores</span></div>
+    <div class="nav-item" onclick="go('planes')"><span class="ico">✨</span><span>Planes</span></div>
+    <div class="nav-sec">Sistema</div>
+    <div class="nav-item" onclick="go('notificaciones')"><span class="ico">🔔</span><span>Notificaciones</span></div>
+    <div class="nav-item" onclick="go('inscripcion')"><span class="ico">📋</span><span>Nueva Inscripción</span></div>
+  </nav>
+  <div class="sb-footer">v2.0 · Vitālia 2025
+    <div style="display:flex;flex-direction:column;gap:5px;margin-top:8px">
+      <button onclick="exportData()" style="width:100%;padding:6px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:6px;color:rgba(255,255,255,0.6);font-size:10px;cursor:pointer;font-family:Jost,sans-serif" onmouseover="this.style.background='rgba(255,255,255,0.15)'" onmouseout="this.style.background='rgba(255,255,255,0.08)'">💾 Exportar datos</button>
+      <label style="width:100%;padding:6px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:6px;color:rgba(255,255,255,0.6);font-size:10px;cursor:pointer;font-family:Jost,sans-serif;text-align:center;display:block" onmouseover="this.style.background='rgba(255,255,255,0.15)'" onmouseout="this.style.background='rgba(255,255,255,0.08)'">📂 Importar datos<input type="file" accept=".json" onchange="importData(event)" style="display:none"></label>
+      <button onclick="migrateV1()" style="width:100%;padding:6px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:6px;color:rgba(255,255,255,0.4);font-size:10px;cursor:pointer;font-family:Jost,sans-serif" onmouseover="this.style.background='rgba(255,255,255,0.15)'" onmouseout="this.style.background='rgba(255,255,255,0.08)'">⬆️ Migrar datos v1</button>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="tb-title" id="tbTitle">Dashboard</div>
+    <div class="tb-right">
+      <span class="date-badge" id="todayBadge"></span>
+      <button class="btn btn-primary btn-sm" onclick="go('inscripcion')">+ Inscripción</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+<!-- ═══ DASHBOARD ═══ -->
+<div class="page active" id="page-dashboard">
+  <div class="stats-row">
+    <div class="stat"><div class="stat-lbl">Clientes Activos</div><div class="stat-val" id="s-act">0</div><div class="stat-sub">Total: <span id="s-tot">0</span></div></div>
+    <div class="stat amber"><div class="stat-lbl">Cobros Próximos</div><div class="stat-val" id="s-pend">0</div><div class="stat-sub">En 5 días</div></div>
+    <div class="stat red"><div class="stat-lbl">Pagos Vencidos</div><div class="stat-val" id="s-venc">0</div><div class="stat-sub">Requieren atención</div></div>
+    <div class="stat blue"><div class="stat-lbl">Ingresos del Mes</div><div class="stat-val" id="s-ing">RD$0</div><div class="stat-sub">Cobros registrados</div></div>
+    <div class="stat purple"><div class="stat-lbl">Evaluaciones</div><div class="stat-val" id="s-eval">0</div><div class="stat-sub">Registradas</div></div>
+  </div>
+  <div class="d2">
+    <div>
+      <div class="ml"><div class="ml-hdr">⚠️ Pagos Vencidos</div><div id="d-venc"></div></div>
+      <div class="ml" style="margin-top:14px"><div class="ml-hdr">🎂 Cumpleaños (30 días)<span style="font-size:11px;color:var(--muted);font-weight:400">próximos</span></div><div id="d-bdays"></div></div>
+    </div>
+    <div>
+      <div class="ml"><div class="ml-hdr">📅 Cobros Esta Semana</div><div id="d-week"></div></div>
+      <div class="ml" style="margin-top:14px"><div class="ml-hdr">🆕 Últimas Inscripciones</div><div id="d-recent"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CLIENTES ═══ -->
+<div class="page" id="page-clientes">
+  <div class="sec-hdr">
+    <div class="sec-title">Clientes</div>
+    <button class="btn btn-primary" onclick="go('inscripcion')">+ Nueva Inscripción</button>
+  </div>
+  <div class="tbl-wrap">
+    <div class="tbl-toolbar">
+      <input class="search-inp" placeholder="🔍 Buscar cliente..." oninput="renderClientes(this.value,document.getElementById('fEst').value)">
+      <select class="fil-sel" id="fEst" onchange="renderClientes(document.querySelector('.search-inp').value,this.value)">
+        <option value="">Todos</option><option value="activo">Activos</option><option value="inactivo">Inactivos</option>
+      </select>
+    </div>
+    <div style="overflow-x:auto"><table><thead><tr>
+      <th>Cliente</th><th>Plan</th><th>Monto</th><th>Próx. Pago</th><th>Estado</th><th>Colaborador</th><th>Acciones</th>
+    </tr></thead><tbody id="cTbody"></tbody></table></div>
+  </div>
+</div>
+
+<!-- ═══ AGENDA ═══ -->
+<div class="page" id="page-agenda">
+  <div class="ag-week-nav">
+    <button class="btn btn-secondary btn-sm" onclick="agWeek(-1)">‹ Anterior</button>
+    <div class="ag-week-lbl" id="ag-week-lbl"></div>
+    <button class="btn btn-secondary btn-sm" onclick="agWeek(0)">Hoy</button>
+    <button class="btn btn-secondary btn-sm" onclick="agWeek(1)">Siguiente ›</button>
+  </div>
+
+  <!-- LEYENDA COLABORADORAS -->
+  <div id="ag-legend" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"></div>
+
+  <!-- TABS TURNO -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="stab('ag','manana',this);renderAgenda()">🌅 Mañana (5am–12pm)</button>
+    <button class="tab-btn" onclick="stab('ag','tarde',this);renderAgenda()">🌇 Tarde (3pm–7:30pm)</button>
+  </div>
+  <div class="tab-c active" id="ag-tab-manana">
+    <div class="agenda-wrap"><div id="ag-grid-manana"></div></div>
+  </div>
+  <div class="tab-c" id="ag-tab-tarde">
+    <div class="agenda-wrap"><div id="ag-grid-tarde"></div></div>
+  </div>
+</div>
+
+<!-- ═══ COBROS ═══ -->
+<div class="page" id="page-cobros">
+  <div class="sec-hdr"><div class="sec-title">Gestión de Cobros</div></div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="stab('cob','pend',this)">Pendientes</button>
+    <button class="tab-btn" onclick="stab('cob','venc',this)">Vencidos</button>
+    <button class="tab-btn" onclick="stab('cob','hist',this)">Historial</button>
+  </div>
+  <div class="tab-c active" id="cob-tab-pend"><div id="cob-pend"></div></div>
+  <div class="tab-c" id="cob-tab-venc"><div id="cob-venc"></div></div>
+  <div class="tab-c" id="cob-tab-hist">
+    <div class="tbl-wrap"><table><thead><tr><th>Cliente</th><th>Monto</th><th>Fecha</th><th>Método</th><th>Registrado por</th></tr></thead><tbody id="cob-hist-body"></tbody></table></div>
+  </div>
+</div>
+
+<!-- ═══ EVALUACIONES / INBODY ═══ -->
+<div class="page" id="page-evaluaciones">
+  <div class="sec-hdr">
+    <div class="sec-title">InBody & Progreso</div>
+  </div>
+  <div style="display:grid;grid-template-columns:280px 1fr;gap:20px;align-items:start">
+    <!-- LISTA CLIENTES -->
+    <div class="tbl-wrap">
+      <div class="tbl-toolbar"><input class="search-inp" placeholder="🔍 Buscar..." oninput="filterEvalClients(this.value)" style="width:100%"></div>
+      <div id="eval-client-list" style="max-height:600px;overflow-y:auto"></div>
+    </div>
+    <!-- PANEL PROGRESO -->
+    <div id="eval-panel">
+      <div class="empty"><div class="ico">📊</div><p>Selecciona un cliente para ver su progreso</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ COLABORADORES ═══ -->
+<div class="page" id="page-colaboradores">
+  <div class="sec-hdr"><div class="sec-title">Colaboradores</div><button class="btn btn-primary" onclick="openCollabModal()">+ Nuevo</button></div>
+  <div class="cc-grid" id="ccGrid"></div>
+</div>
+
+<!-- ═══ PLANES ═══ -->
+<div class="page" id="page-planes">
+  <div class="sec-hdr"><div class="sec-title">Planes & Servicios</div><button class="btn btn-primary" onclick="openPlanModal()">+ Nuevo Plan</button></div>
+  <div class="tbl-wrap"><table><thead><tr><th>Plan</th><th>Categoría</th><th>Precio</th><th>Tipo</th><th>Clientes</th><th>Acciones</th></tr></thead><tbody id="planesTbody"></tbody></table></div>
+</div>
+
+<!-- ═══ NOTIFICACIONES ═══ -->
+<div class="page" id="page-notificaciones">
+  <div class="sec-hdr"><div class="sec-title">Notificaciones & WhatsApp</div></div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="stab('notif','enviar',this)">Enviar Ahora</button>
+    <button class="tab-btn" onclick="stab('notif','plantillas',this)">Plantillas</button>
+    <button class="tab-btn" onclick="stab('notif','historial',this)">Historial</button>
+  </div>
+  <div class="tab-c active" id="notif-tab-enviar">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px">
+      <div>
+        <div class="sec-hdr" style="margin-bottom:10px"><div style="font-size:14px;font-weight:600;color:var(--olive-dark)">💰 Cobros próximos (5 días)</div><button class="btn btn-sm btn-primary" onclick="bulkWA('cobro')">Enviar todos</button></div>
+        <div id="notif-cobro-list"></div>
+      </div>
+      <div>
+        <div class="sec-hdr" style="margin-bottom:10px"><div style="font-size:14px;font-weight:600;color:var(--olive-dark)">🎂 Cumpleaños esta semana</div><button class="btn btn-sm btn-primary" onclick="bulkWA('cumple')">Enviar todos</button></div>
+        <div id="notif-cumple-list"></div>
+      </div>
+    </div>
+  </div>
+  <div class="tab-c" id="notif-tab-plantillas">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px">
+      <div>
+        <div class="f-lbl" style="margin-bottom:6px">💰 Recordatorio de Pago</div>
+        <textarea class="f-ctrl" id="tpl-cobro" rows="7"></textarea>
+        <div class="f-hint">Variables: {nombre} {monto} {fecha} {plan}</div>
+      </div>
+      <div>
+        <div class="f-lbl" style="margin-bottom:6px">📱 Vista previa</div>
+        <div class="wa-bg"><div class="wa-bubble" id="prev-cobro"></div></div>
+      </div>
+      <div>
+        <div class="f-lbl" style="margin-bottom:6px">🎂 Cumpleaños</div>
+        <textarea class="f-ctrl" id="tpl-cumple" rows="7"></textarea>
+        <div class="f-hint">Variables: {nombre}</div>
+      </div>
+      <div>
+        <div class="f-lbl" style="margin-bottom:6px">📱 Vista previa</div>
+        <div class="wa-bg"><div class="wa-bubble" id="prev-cumple"></div></div>
+      </div>
+    </div>
+    <div style="margin-top:14px"><button class="btn btn-primary" onclick="saveTpl()">💾 Guardar plantillas</button></div>
+  </div>
+  <div class="tab-c" id="notif-tab-historial">
+    <div class="tbl-wrap"><table><thead><tr><th>Cliente</th><th>Tipo</th><th>Fecha</th></tr></thead><tbody id="notif-hist-body"></tbody></table></div>
+  </div>
+</div>
+
+<!-- ═══ INSCRIPCIÓN ═══ -->
+<div class="page" id="page-inscripcion">
+  <div class="sec-hdr"><div class="sec-title">Nueva Inscripción</div></div>
+  <div style="display:grid;grid-template-columns:1fr 400px;gap:22px;align-items:start">
+
+    <div style="background:#fff;border-radius:var(--r);padding:26px;box-shadow:var(--sh)">
+
+      <!-- DATOS PERSONALES -->
+      <div class="f-sec">Datos Personales del Socio</div>
+      <div class="fg-grid">
+        <div class="fg"><label class="f-lbl">Nombres y Apellidos *</label><input class="f-ctrl" id="r-nombre" oninput="updateContract()"></div>
+        <div class="fg"><label class="f-lbl">Nacionalidad</label><input class="f-ctrl" id="r-nac" value="Dominicana/o" oninput="updateContract()"></div>
+        <div class="fg"><label class="f-lbl">Fecha de Nacimiento *</label><input class="f-ctrl" id="r-dob" type="date" oninput="updateContract()"></div>
+        <div class="fg"><label class="f-lbl">Cédula / Pasaporte</label><input class="f-ctrl" id="r-ced" oninput="updateContract()"></div>
+        <div class="fg"><label class="f-lbl">Dirección</label><input class="f-ctrl" id="r-dir" oninput="updateContract()"></div>
+        <div class="fg"><label class="f-lbl">Ciudad</label><input class="f-ctrl" id="r-ciudad" value="La Vega" oninput="updateContract()"></div>
+        <div class="fg"><label class="f-lbl">Email</label><input class="f-ctrl" id="r-email" type="email"></div>
+        <div class="fg"><label class="f-lbl">Celular / WhatsApp *</label><input class="f-ctrl" id="r-wa" type="tel" oninput="updateContract()"></div>
+      </div>
+
+      <!-- DATOS DE SALUD -->
+      <div class="f-sec">Datos de Salud</div>
+      <div class="fg-grid">
+        <div class="fg"><label class="f-lbl">Tipo de Sangre</label><input class="f-ctrl" id="r-sangre" placeholder="Ej. O+"></div>
+        <div class="fg"><label class="f-lbl">Persona Contacto Emergencias *</label><input class="f-ctrl" id="r-emerg-nom"></div>
+        <div class="fg"><label class="f-lbl">Relación con el contacto</label><input class="f-ctrl" id="r-emerg-rel" placeholder="Ej. Esposo/a, madre..."></div>
+        <div class="fg"><label class="f-lbl">Teléfono del contacto</label><input class="f-ctrl" id="r-emerg-tel" type="tel"></div>
+        <div class="fg full">
+          <label class="f-lbl">¿Tiene limitaciones físicas?</label>
+          <div class="radio-row">
+            <label class="radio-opt"><input type="radio" name="r-limit" value="no" checked onchange="toggleField('r-limit-detail','no')"> No</label>
+            <label class="radio-opt"><input type="radio" name="r-limit" value="si" onchange="toggleField('r-limit-detail','si')"> Sí, ¿cuál(es)?</label>
+          </div>
+          <input class="f-ctrl" id="r-limit-detail" placeholder="Describa..." style="margin-top:6px;display:none">
+        </div>
+        <div class="fg full">
+          <label class="f-lbl">¿Alergias a medicamentos?</label>
+          <div class="radio-row">
+            <label class="radio-opt"><input type="radio" name="r-alergia" value="no" checked onchange="toggleField('r-alergia-detail','no')"> No</label>
+            <label class="radio-opt"><input type="radio" name="r-alergia" value="si" onchange="toggleField('r-alergia-detail','si')"> Sí, ¿cuál(es)?</label>
+          </div>
+          <input class="f-ctrl" id="r-alergia-detail" placeholder="Describa..." style="margin-top:6px;display:none">
+        </div>
+        <div class="fg full">
+          <label class="f-lbl">¿Condición médica que debamos conocer?</label>
+          <div class="radio-row">
+            <label class="radio-opt"><input type="radio" name="r-cond" value="no" checked onchange="toggleField('r-cond-detail','no')"> No</label>
+            <label class="radio-opt"><input type="radio" name="r-cond" value="si" onchange="toggleField('r-cond-detail','si')"> Sí, ¿cuál(es)?</label>
+          </div>
+          <textarea class="f-ctrl" id="r-cond-detail" placeholder="Ej: lesiones, enfermedades crónicas..." rows="2" style="margin-top:6px;display:none"></textarea>
+        </div>
+        <div class="fg full">
+          <label class="f-lbl">¿Está bajo tratamiento médico actualmente?</label>
+          <div class="radio-row">
+            <label class="radio-opt"><input type="radio" name="r-trat" value="no" checked onchange="toggleField('r-trat-detail','no')"> No</label>
+            <label class="radio-opt"><input type="radio" name="r-trat" value="si" onchange="toggleField('r-trat-detail','si')"> Sí, ¿cuál(es)?</label>
+          </div>
+          <input class="f-ctrl" id="r-trat-detail" placeholder="Describa..." style="margin-top:6px;display:none">
+        </div>
+      </div>
+
+      <!-- SELECCIÓN DE MEMBRESÍA -->
+      <div class="f-sec">Selección de Membresía</div>
+      <div id="plan-grid-reg"></div>
+      <div class="fg-grid" style="margin-top:12px">
+        <div class="fg"><label class="f-lbl">Fecha de Inicio</label><input class="f-ctrl" id="r-inicio" type="date"></div>
+        <div class="fg"><label class="f-lbl">Día de Pago (1-31)</label><input class="f-ctrl" id="r-dia" type="number" min="1" max="31" placeholder="15" oninput="updateContract()"></div>
+        <div class="fg"><label class="f-lbl">Monto Total (RD$)</label><input class="f-ctrl" id="r-monto" type="number" oninput="updateContract()"></div>
+        <div class="fg full"><label class="f-lbl">Inscripción única RD$1,200 <span style="font-size:11px;color:var(--muted)">(solo uso administrativo)</span></label>
+          <div class="radio-row">
+            <label class="radio-opt"><input type="radio" name="r-inscripcion" value="si"> Sí, aplica</label>
+            <label class="radio-opt"><input type="radio" name="r-inscripcion" value="no" checked> No aplica</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- COLABORADORES -->
+      <div class="f-sec">Colaboradores Asignados</div>
+      <div id="r-collabs"></div>
+      <button class="btn btn-secondary btn-sm" onclick="addCR()" style="margin-top:4px">+ Agregar colaborador</button>
+
+      <!-- CONSENTIMIENTO IMÁGENES -->
+      <div class="f-sec">Consentimiento de Uso de Imágenes</div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:8px">Vitālia Wellness Space ocasionalmente toma fotografías o vídeos durante las clases para fines promocionales.</p>
+      <div class="radio-row">
+        <label class="radio-opt"><input type="radio" name="r-foto" value="si"> ✅ Sí, doy mi consentimiento</label>
+        <label class="radio-opt"><input type="radio" name="r-foto" value="no" checked> ❌ No doy consentimiento</label>
+      </div>
+
+      <!-- FIRMA -->
+      <div class="f-sec">Firma del Socio</div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:8px">El/la socio/a debe firmar aquí desde la tableta en recepción</p>
+      <div class="sig-box">
+        <canvas class="sig-cv" id="sigCv"></canvas>
+        <div style="text-align:center;font-size:11px;color:var(--muted);padding:4px;font-style:italic">Firme con el dedo o stylus dentro del recuadro</div>
+        <div class="sig-bar">
+          <button class="btn btn-secondary btn-sm" onclick="clearSig()">🗑️ Limpiar firma</button>
+          <span style="flex:1"></span>
+          <span id="sigStatus" style="font-size:12px;color:var(--muted)">Sin firma</span>
+        </div>
+      </div>
+
+      <div style="margin-top:22px;display:flex;gap:10px;justify-content:flex-end">
+        <button class="btn btn-secondary" onclick="resetReg()">Limpiar todo</button>
+        <button class="btn btn-primary" onclick="saveReg()">✅ Guardar Inscripción</button>
+      </div>
+    </div>
+
+    <!-- CONTRACT PREVIEW -->
+    <div style="position:sticky;top:72px">
+      <div class="f-lbl" style="margin-bottom:7px">📄 Vista previa del contrato</div>
+      <div class="contract-view" id="contractView"><p style="color:var(--muted);font-size:13px">Complete el formulario para ver el contrato...</p></div>
+      <div style="margin-top:10px;font-size:11.5px;color:var(--muted);line-height:1.6">
+        📋 Al guardar, el contrato firmado queda almacenado. El sistema guarda los datos localmente — funciona sin internet.
+      </div>
+    </div>
+  </div>
+</div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /app -->
+
+<!-- MOBILE BOTTOM NAV -->
+<nav class="mob-nav">
+  <button class="mob-nav-btn active" id="mn-dashboard" onclick="go('dashboard');mobActive('dashboard')"><span class="ico">🏠</span><span>Inicio</span></button>
+  <button class="mob-nav-btn" id="mn-agenda" onclick="go('agenda');mobActive('agenda')"><span class="ico">📅</span><span>Agenda</span></button>
+  <button class="mob-nav-btn" id="mn-clientes" onclick="go('clientes');mobActive('clientes')"><span class="ico">👤</span><span>Clientes</span></button>
+  <button class="mob-nav-btn" id="mn-cobros" onclick="go('cobros');mobActive('cobros')"><span class="ico">💰</span><span>Cobros</span></button>
+  <button class="mob-nav-btn" onclick="openMobMenu()"><span class="ico">☰</span><span>Más</span></button>
+</nav>
+
+<!-- MOBILE DRAWER MENU -->
+<div class="mob-overlay" id="mobOverlay" onclick="closeMobMenu()"></div>
+<div class="mob-drawer" id="mobDrawer">
+  <div class="mob-drawer-handle"></div>
+  <div style="color:rgba(255,255,255,.4);font-size:9px;letter-spacing:2px;text-transform:uppercase;margin-bottom:10px">Navegación</div>
+  <div class="mob-menu-grid">
+    <button class="mob-menu-btn" onclick="go('evaluaciones');mobActive('evaluaciones');closeMobMenu()"><span class="ico">📊</span>InBody</button>
+    <button class="mob-menu-btn" onclick="go('notificaciones');mobActive('notificaciones');closeMobMenu()"><span class="ico">🔔</span>Notificaciones</button>
+    <button class="mob-menu-btn" onclick="go('colaboradores');mobActive('colaboradores');closeMobMenu()"><span class="ico">🤝</span>Colaboradores</button>
+    <button class="mob-menu-btn" onclick="go('planes');mobActive('planes');closeMobMenu()"><span class="ico">✨</span>Planes</button>
+  </div>
+  <div style="color:rgba(255,255,255,.4);font-size:9px;letter-spacing:2px;text-transform:uppercase;margin:14px 0 8px">Sistema</div>
+  <div class="mob-sys-btns">
+    <button class="mob-sys-btn" onclick="exportData();closeMobMenu()">💾 Exportar datos</button>
+    <label class="mob-sys-btn" style="cursor:pointer">📂 Importar datos<input type="file" accept=".json" onchange="importData(event);closeMobMenu()" style="display:none"></label>
+    <button class="mob-sys-btn" onclick="migrateV1();closeMobMenu()">⬆️ Migrar v1</button>
+    <div class="mob-sys-btn" style="background:none;border:none;color:rgba(255,255,255,.25);font-size:10px;text-align:center">v2.0 · Vitālia</div>
+  </div>
+</div>
+
+<!-- MODAL: PAGO -->
+<div class="modal-ov" id="mPago">
+  <div class="modal" style="max-width:460px">
+    <div class="m-hdr"><div class="m-title">💰 Registrar Pago</div><button class="m-close" onclick="cm('mPago')">✕</button></div>
+    <div class="m-body">
+      <div class="fg-grid">
+        <div class="fg full"><label class="f-lbl">Cliente</label><input class="f-ctrl" id="p-cli" readonly><input type="hidden" id="p-cli-id"></div>
+        <div class="fg"><label class="f-lbl">Monto (RD$) *</label><input class="f-ctrl" id="p-monto" type="number"></div>
+        <div class="fg"><label class="f-lbl">Método</label><select class="f-ctrl" id="p-met"><option>Efectivo</option><option>Transferencia</option><option>Tarjeta</option></select></div>
+        <div class="fg"><label class="f-lbl">Fecha</label><input class="f-ctrl" id="p-fecha" type="date"></div>
+        <div class="fg"><label class="f-lbl">Registrado por</label><select class="f-ctrl" id="p-reg"></select></div>
+        <div class="fg full"><label class="f-lbl">Nota</label><input class="f-ctrl" id="p-nota" placeholder="Opcional"></div>
+      </div>
+    </div>
+    <div class="m-footer"><button class="btn btn-secondary" onclick="cm('mPago')">Cancelar</button><button class="btn btn-primary" onclick="confirmarPago()">✅ Confirmar Pago</button></div>
+  </div>
+</div>
+
+<!-- MODAL: COLABORADOR -->
+<div class="modal-ov" id="mCollab">
+  <div class="modal" style="max-width:500px">
+    <div class="m-hdr"><div class="m-title" id="mCollabTitle">Nuevo Colaborador</div><button class="m-close" onclick="cm('mCollab')">✕</button></div>
+    <div class="m-body">
+      <div class="fg-grid">
+        <div class="fg"><label class="f-lbl">Nombre *</label><input class="f-ctrl" id="cl-nom"></div>
+        <div class="fg"><label class="f-lbl">Especialidad / Rol</label><input class="f-ctrl" id="cl-rol" placeholder="Ej. Entrenadora Personal"></div>
+        <div class="fg"><label class="f-lbl">WhatsApp</label><input class="f-ctrl" id="cl-wa" type="tel"></div>
+        <div class="fg"><label class="f-lbl">Tipo de Compensación</label><select class="f-ctrl" id="cl-tipo" onchange="toggleCC()"><option value="comision">Comisión (%)</option><option value="fijo">Salario Fijo</option><option value="mixto">Mixto</option></select></div>
+        <div class="fg" id="cl-pct-w"><label class="f-lbl">Porcentaje (%)</label><input class="f-ctrl" id="cl-pct" type="number" min="0" max="100" placeholder="30"></div>
+        <div class="fg" id="cl-sal-w" style="display:none"><label class="f-lbl">Salario Fijo (RD$)</label><input class="f-ctrl" id="cl-sal" type="number" placeholder="0"></div>
+      </div>
+    </div>
+    <div class="m-footer"><button class="btn btn-secondary" onclick="cm('mCollab')">Cancelar</button><button class="btn btn-primary" onclick="saveCollab()">Guardar</button></div>
+  </div>
+</div>
+
+<!-- MODAL: PLAN -->
+<div class="modal-ov" id="mPlan">
+  <div class="modal" style="max-width:480px">
+    <div class="m-hdr"><div class="m-title">Nuevo Plan</div><button class="m-close" onclick="cm('mPlan')">✕</button></div>
+    <div class="m-body">
+      <div class="fg-grid">
+        <div class="fg full"><label class="f-lbl">Nombre del Plan *</label><input class="f-ctrl" id="pl-nom"></div>
+        <div class="fg full"><label class="f-lbl">Descripción</label><input class="f-ctrl" id="pl-desc" placeholder="Ej. 12 entrenamientos al mes + Nutrición"></div>
+        <div class="fg"><label class="f-lbl">Categoría</label><select class="f-ctrl" id="pl-cat"><option>Entrenamiento Personalizado</option><option>Boxeo</option><option>Pilates</option><option>Nutrición</option><option>Masajes</option><option>Salsa</option><option>Plan Especial</option></select></div>
+        <div class="fg"><label class="f-lbl">Precio (RD$)</label><input class="f-ctrl" id="pl-precio" type="number"></div>
+        <div class="fg"><label class="f-lbl">Tipo</label><select class="f-ctrl" id="pl-tipo"><option value="mensual">Mensual</option><option value="paquete">Paquete</option><option value="sesion">Por sesión</option></select></div>
+      </div>
+    </div>
+    <div class="m-footer"><button class="btn btn-secondary" onclick="cm('mPlan')">Cancelar</button><button class="btn btn-primary" onclick="savePlan()">Guardar</button></div>
+  </div>
+</div>
+
+<!-- MODAL: VER CLIENTE -->
+<div class="modal-ov" id="mCliente">
+  <div class="modal modal-xl">
+    <div class="m-hdr"><div class="m-title" id="mCliNom">—</div><button class="m-close" onclick="cm('mCliente')">✕</button></div>
+    <div class="m-body" id="mCliBody"></div>
+    <div class="m-footer" id="mCliFooter"></div>
+  </div>
+</div>
+
+<!-- MODAL: INBODY + MEDIDAS NUEVA EVALUACIÓN -->
+<div class="modal-ov" id="mEval">
+  <div class="modal" style="max-width:680px">
+    <div class="m-hdr"><div class="m-title">📊 Nueva Evaluación · <span id="ev-cli-nombre" style="font-style:italic;font-size:16px;color:var(--muted)"></span></div><button class="m-close" onclick="cm('mEval')">✕</button></div>
+    <div class="m-body">
+      <input type="hidden" id="ev-cli-id">
+      <div class="fg-grid">
+        <div class="fg"><label class="f-lbl">Fecha de Evaluación</label><input class="f-ctrl" id="ev-fecha" type="date"></div>
+        <div class="fg"><label class="f-lbl">Evaluado por</label><select class="f-ctrl" id="ev-por"></select></div>
+      </div>
+
+      <!-- DATOS GENERALES -->
+      <div class="f-sec">Datos Generales</div>
+      <div class="fg-grid">
+        <div class="fg"><label class="f-lbl">Estatura (cm)</label><input class="f-ctrl" id="ev-estatura" type="number" step="0.1" placeholder="165"></div>
+        <div class="fg"><label class="f-lbl">Peso (kg)</label><input class="f-ctrl" id="ev-peso" type="number" step="0.1" placeholder="70.0"></div>
+        <div class="fg"><label class="f-lbl">Meta del cliente</label><input class="f-ctrl" id="ev-meta" placeholder="Ej. Bajar 5kg, tonificar..."></div>
+        <div class="fg"><label class="f-lbl">Limitaciones</label><input class="f-ctrl" id="ev-limit" placeholder="Ninguna / descripción"></div>
+      </div>
+
+      <!-- MEDIDAS CORPORALES -->
+      <div class="f-sec">📏 Medidas Corporales (cm)</div>
+      <div class="fg-grid">
+        <div class="fg"><label class="f-lbl">Cuello</label><input class="f-ctrl" id="ev-cuello" type="number" step="0.1" placeholder="35.0"></div>
+        <div class="fg"><label class="f-lbl">Pecho</label><input class="f-ctrl" id="ev-pecho" type="number" step="0.1" placeholder="90.0"></div>
+        <div class="fg"><label class="f-lbl">Bíceps</label><input class="f-ctrl" id="ev-biceps" type="number" step="0.1" placeholder="28.0"></div>
+        <div class="fg"><label class="f-lbl">Cintura</label><input class="f-ctrl" id="ev-cintura" type="number" step="0.1" placeholder="75.0"></div>
+        <div class="fg"><label class="f-lbl">Umbilical</label><input class="f-ctrl" id="ev-umbilical" type="number" step="0.1" placeholder="80.0"></div>
+        <div class="fg"><label class="f-lbl">Cadera</label><input class="f-ctrl" id="ev-cadera" type="number" step="0.1" placeholder="95.0"></div>
+        <div class="fg"><label class="f-lbl">Muslos</label><input class="f-ctrl" id="ev-muslos" type="number" step="0.1" placeholder="55.0"></div>
+        <div class="fg"><label class="f-lbl">Pantorrillas</label><input class="f-ctrl" id="ev-pantorrillas" type="number" step="0.1" placeholder="35.0"></div>
+      </div>
+
+      <!-- INBODY -->
+      <div class="f-sec">🔬 Datos InBody (opcional)</div>
+      <div class="fg-grid">
+        <div class="fg"><label class="f-lbl">IMC</label><input class="f-ctrl" id="ev-imc" type="number" step="0.1" placeholder="22.5"></div>
+        <div class="fg"><label class="f-lbl">% Grasa Corporal</label><input class="f-ctrl" id="ev-grasa" type="number" step="0.1" placeholder="25.0"></div>
+        <div class="fg"><label class="f-lbl">Masa Muscular (kg)</label><input class="f-ctrl" id="ev-musculo" type="number" step="0.1" placeholder="32.0"></div>
+        <div class="fg"><label class="f-lbl">Agua Corporal (L)</label><input class="f-ctrl" id="ev-agua" type="number" step="0.1" placeholder="38.0"></div>
+        <div class="fg"><label class="f-lbl">Grasa Visceral (nivel)</label><input class="f-ctrl" id="ev-visceral" type="number" step="1" placeholder="5"></div>
+        <div class="fg"><label class="f-lbl">Metabolismo Basal (kcal)</label><input class="f-ctrl" id="ev-bmr" type="number" placeholder="1450"></div>
+        <div class="fg"><label class="f-lbl">Brazo Derecho (kg)</label><input class="f-ctrl" id="ev-bd" type="number" step="0.1" placeholder="2.8"></div>
+        <div class="fg"><label class="f-lbl">Brazo Izquierdo (kg)</label><input class="f-ctrl" id="ev-bi" type="number" step="0.1" placeholder="2.6"></div>
+        <div class="fg"><label class="f-lbl">Pierna Derecha (kg)</label><input class="f-ctrl" id="ev-pd" type="number" step="0.1" placeholder="9.0"></div>
+        <div class="fg"><label class="f-lbl">Pierna Izquierda (kg)</label><input class="f-ctrl" id="ev-pi" type="number" step="0.1" placeholder="8.8"></div>
+        <div class="fg"><label class="f-lbl">Tronco (kg)</label><input class="f-ctrl" id="ev-tronco" type="number" step="0.1" placeholder="24.0"></div>
+        <div class="fg full"><label class="f-lbl">Observaciones / Notas</label><textarea class="f-ctrl" id="ev-notas" rows="2" placeholder="Notas del evaluador..."></textarea></div>
+      </div>
+    </div>
+    <div class="m-footer"><button class="btn btn-secondary" onclick="cm('mEval')">Cancelar</button><button class="btn btn-primary" onclick="saveEval()">💾 Guardar Evaluación</button></div>
+  </div>
+</div>
+
+<!-- MODAL: WA -->
+<div class="modal-ov" id="mWA">
+  <div class="modal" style="max-width:420px">
+    <div class="m-hdr"><div class="m-title">📱 WhatsApp</div><button class="m-close" onclick="cm('mWA')">✕</button></div>
+    <div class="m-body">
+      <div class="wa-bg"><div class="wa-bubble" id="wa-prev" style="white-space:pre-wrap"></div><div style="text-align:right;font-size:10px;color:#aaa;margin-top:3px">✓✓ ahora</div></div>
+    </div>
+    <div class="m-footer"><button class="btn btn-secondary" onclick="cm('mWA')">Cancelar</button><button class="btn btn-primary" id="wa-btn" onclick="doSendWA()">📤 Abrir WhatsApp</button></div>
+  </div>
+</div>
+
+<!-- MODAL: AGENDAR SESIÓN -->
+<div class="modal-ov" id="mAgenda">
+  <div class="modal" style="max-width:460px">
+    <div class="m-hdr"><div class="m-title" id="mAgTitle">📅 Agendar Sesión</div><button class="m-close" onclick="cm('mAgenda')">✕</button></div>
+    <div class="m-body">
+      <input type="hidden" id="ag-slot-id">
+      <div class="fg-grid">
+        <div class="fg full"><label class="f-lbl">Cliente *</label>
+          <select class="f-ctrl" id="ag-cliente">
+            <option value="">— Seleccionar cliente —</option>
+          </select>
+        </div>
+        <div class="fg"><label class="f-lbl">Colaboradora *</label>
+          <select class="f-ctrl" id="ag-colab"></select>
+        </div>
+        <div class="fg"><label class="f-lbl">Servicio</label>
+          <select class="f-ctrl" id="ag-servicio"></select>
+        </div>
+        <div class="fg"><label class="f-lbl">Día</label>
+          <select class="f-ctrl" id="ag-dia">
+            <option value="1">Lunes</option><option value="2">Martes</option>
+            <option value="3">Miércoles</option><option value="4">Jueves</option>
+            <option value="5">Viernes</option><option value="6">Sábado</option>
+            <option value="0">Domingo</option>
+          </select>
+        </div>
+        <div class="fg"><label class="f-lbl">Hora</label>
+          <select class="f-ctrl" id="ag-hora"></select>
+        </div>
+        <div class="fg full"><label class="f-lbl">Tipo de horario</label>
+          <div class="radio-row">
+            <label class="radio-opt"><input type="radio" name="ag-tipo" value="fijo" checked> 📌 Horario fijo semanal</label>
+            <label class="radio-opt"><input type="radio" name="ag-tipo" value="unico"> 1️⃣ Solo esta semana</label>
+          </div>
+        </div>
+        <div class="fg full"><label class="f-lbl">Nota (opcional)</label>
+          <input class="f-ctrl" id="ag-nota" placeholder="Ej. Clase de recuperación...">
+        </div>
+      </div>
+    </div>
+    <div class="m-footer">
+      <button class="btn btn-danger btn-sm" id="ag-del-btn" style="margin-right:auto;display:none" onclick="deleteSlot()">🗑️ Eliminar</button>
+      <button class="btn btn-secondary" onclick="cm('mAgenda')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveSlot()">💾 Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: EDITAR CLIENTE -->
+<div class="modal-ov" id="mEditCli">
+  <div class="modal" style="max-width:640px">
+    <div class="m-hdr"><div class="m-title">✏️ Editar Cliente</div><button class="m-close" onclick="cm('mEditCli')">✕</button></div>
+    <div class="m-body">
+      <input type="hidden" id="edit-cli-id">
+      <div class="f-sec">Datos Personales</div>
+      <div class="fg-grid">
+        <div class="fg"><label class="f-lbl">Nombre Completo *</label><input class="f-ctrl" id="edit-nombre"></div>
+        <div class="fg"><label class="f-lbl">Cédula / Pasaporte</label><input class="f-ctrl" id="edit-cedula"></div>
+        <div class="fg"><label class="f-lbl">Fecha de Nacimiento 🎂</label><input class="f-ctrl" id="edit-dob" type="date"></div>
+        <div class="fg"><label class="f-lbl">WhatsApp *</label><input class="f-ctrl" id="edit-wa" type="tel"></div>
+        <div class="fg"><label class="f-lbl">Email</label><input class="f-ctrl" id="edit-email" type="email"></div>
+        <div class="fg"><label class="f-lbl">Tipo de Sangre</label><input class="f-ctrl" id="edit-sangre" placeholder="Ej. O+"></div>
+        <div class="fg"><label class="f-lbl">Fecha de Inicio</label><input class="f-ctrl" id="edit-creado" type="date"></div>
+        <div class="fg"><label class="f-lbl">Día de Pago (1-31)</label><input class="f-ctrl" id="edit-dia" type="number" min="1" max="31"></div>
+      </div>
+      <div class="f-sec">Plan & Monto</div>
+      <div class="fg-grid">
+        <div class="fg"><label class="f-lbl">Plan</label><select class="f-ctrl" id="edit-plan"></select></div>
+        <div class="fg"><label class="f-lbl">Monto (RD$)</label><input class="f-ctrl" id="edit-monto" type="number"></div>
+      </div>
+      <div class="f-sec">Contacto de Emergencias</div>
+      <div class="fg-grid">
+        <div class="fg"><label class="f-lbl">Nombre del Contacto</label><input class="f-ctrl" id="edit-enom"></div>
+        <div class="fg"><label class="f-lbl">Teléfono</label><input class="f-ctrl" id="edit-etel" type="tel"></div>
+      </div>
+    </div>
+    <div class="m-footer">
+      <button class="btn btn-danger btn-sm" onclick="deleteCliente()" style="margin-right:auto">🗑️ Eliminar cliente</button>
+      <button class="btn btn-secondary" onclick="cm('mEditCli')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveEditCliente()">💾 Guardar Cambios</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════
+// DB — localStorage para offline permanente
+// ══════════════════════════════════════════
+const DBK = 'vitalia_v2';
+function loadDB(){try{const r=localStorage.getItem(DBK);if(r)return JSON.parse(r);}catch(e){}return defaultDB();}
+function saveDB(){try{localStorage.setItem(DBK,JSON.stringify(db));}catch(e){showToast('⚠️ Error guardando datos');}}
+
+function defaultDB(){
+  return {
+    clientes:[],
+    colaboradores:[
+      {id:'col1',nombre:'Paola Almonte',rol:'Propietaria & Directora',wa:'',tipo:'fijo',pct:0,salario:0},
+      {id:'col2',nombre:'Instructor Boxeo',rol:'Clases de Boxeo',wa:'',tipo:'comision',pct:35,salario:0},
+      {id:'col3',nombre:'Instructora Pilates',rol:'Clases de Pilates',wa:'',tipo:'comision',pct:35,salario:0},
+    ],
+    planes:[
+      {id:'p1',nombre:'REBORN',desc:'8 entrenamientos al mes + Nutrición personalizada',cat:'Entrenamiento Personalizado',precio:4800,tipo:'mensual'},
+      {id:'p2',nombre:'ACTIVE LIFE',desc:'12 entrenamientos al mes + Nutrición personalizada',cat:'Entrenamiento Personalizado',precio:6000,tipo:'mensual'},
+      {id:'p3',nombre:'TOTAL VITALITY',desc:'16 entrenamientos al mes + Nutrición personalizada',cat:'Entrenamiento Personalizado',precio:7200,tipo:'mensual'},
+      {id:'p4',nombre:'ELITE POWER',desc:'20 entrenamientos al mes + Nutrición personalizada',cat:'Entrenamiento Personalizado',precio:8000,tipo:'mensual'},
+      {id:'p5',nombre:'BREATHE & BALANCE (4 clases)',desc:'4 clases de Pilates al mes · Mar & Jue 7:00pm',cat:'Pilates',precio:4800,tipo:'mensual'},
+      {id:'p6',nombre:'BREATHE & BALANCE (8 clases)',desc:'8 clases de Pilates al mes · Mar & Jue 7:00pm',cat:'Pilates',precio:6000,tipo:'mensual'},
+      {id:'p7',nombre:'PUNCH & POWER',desc:'4 clases de Boxeo al mes',cat:'Boxeo',precio:3000,tipo:'mensual'},
+      {id:'p8',nombre:'DOUBLE IMPACT',desc:'8 clases de Boxeo al mes',cat:'Boxeo',precio:4800,tipo:'mensual'},
+      {id:'p9',nombre:'TRIPLE THREAT',desc:'12 clases de Boxeo al mes',cat:'Boxeo',precio:6600,tipo:'mensual'},
+      {id:'p10',nombre:'FULL FORCE',desc:'16 clases de Boxeo al mes',cat:'Boxeo',precio:8000,tipo:'mensual'},
+      {id:'p11',nombre:'Consulta de Nutrición',desc:'Sesión individual de nutrición',cat:'Nutrición',precio:1500,tipo:'sesion'},
+      {id:'p12',nombre:'Masajes',desc:'Sesión de masajes',cat:'Masajes',precio:1200,tipo:'sesion'},
+      {id:'p13',nombre:'Clases de Salsa',desc:'Clases de salsa grupales',cat:'Salsa',precio:2000,tipo:'mensual'},
+    ],
+    pagos:[],
+    evaluaciones:[],
+    notif_log:[],
+    plantillas:{
+      cobro:'¡Hola {nombre}! 🌿\n\nTe recordamos que tu membresía *{plan}* tiene un pago de *RD${monto}* con vencimiento el *{fecha}*.\n\nPuedes pagar en el centro, por transferencia o tarjeta.\n\n¡Gracias por ser parte de Vitālia! 💚\n\n_Vitālia Wellness Space_',
+      cumple:'¡Hola {nombre}! 🎂✨\n\nTodo el equipo de *Vitālia Wellness Space* te desea un feliz cumpleaños lleno de salud, bienestar y mucha energía. 🌸\n\n¡Eres muy especial para nosotros! 💚\n\n_Vitālia Wellness Space_'
+    }
+  };
+}
+
+let db = loadDB();
+if(!db.agenda) db.agenda = [];
+let _waData = null;
+let _editCollabId = null;
+let _editPlanId = null;
+let _evalClientId = null;
+let sigDrawing = false, sigCtx = null, sigHasData = false;
+
+// ══════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════
+const uid = ()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const today = ()=>new Date().toISOString().split('T')[0];
+const fDate = d=>{if(!d)return'—';const[y,m,day]=d.split('-');return`${day}/${m}/${y}`;};
+const fMoney = n=>'RD$'+Number(n||0).toLocaleString('es-DO');
+const initials = n=>n.split(' ').slice(0,2).map(w=>w[0]||'').join('').toUpperCase();
+const du = d=>{if(!d)return 9999;const n=new Date();n.setHours(0,0,0,0);const t=new Date(d);t.setHours(0,0,0,0);return Math.round((t-n)/86400000);};
+
+function npd(c){
+  if(!c.dia_pago)return null;
+  const n=new Date();const day=parseInt(c.dia_pago);
+  let d=new Date(n.getFullYear(),n.getMonth(),day);
+  if(d<=n)d=new Date(n.getFullYear(),n.getMonth()+1,day);
+  return d.toISOString().split('T')[0];
+}
+
+function showToast(msg,dur=2800){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),dur);
+}
+
+function cm(id){document.getElementById(id).classList.remove('open');}
+function om(id){document.getElementById(id).classList.add('open');}
+function stab(g,t,btn){
+  document.querySelectorAll(`[id^="${g}-tab-"]`).forEach(x=>x.classList.remove('active'));
+  document.getElementById(`${g}-tab-${t}`).classList.add('active');
+  btn.closest('.tabs').querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function toggleField(id,val){
+  const el=document.getElementById(id);if(!el)return;
+  el.style.display=val==='si'?'block':'none';
+  if(val==='no')el.value='';
+}
+
+// Online/offline
+function updateNet(){
+  const el=document.getElementById('netStatus');
+  if(navigator.onLine){el.textContent='● En línea';el.className='sb-offline online';}
+  else{el.textContent='● Sin conexión';el.className='sb-offline';}
+}
+window.addEventListener('online',updateNet);window.addEventListener('offline',updateNet);
+
+// ══════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════
+const titles={dashboard:'Dashboard',agenda:'Agenda Semanal',clientes:'Clientes',cobros:'Gestión de Cobros',evaluaciones:'InBody & Progreso',colaboradores:'Colaboradores',planes:'Planes & Servicios',notificaciones:'Notificaciones',inscripcion:'Nueva Inscripción'};
+
+function go(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>{if(n.getAttribute('onclick')?.includes(`'${page}'`))n.classList.add('active');});
+  document.getElementById('tbTitle').textContent=titles[page]||page;
+  const fns={dashboard:renderDash,agenda:renderAgenda,clientes:renderClientes,cobros:renderCobros,evaluaciones:renderEvals,colaboradores:renderCollabs,planes:renderPlanes,notificaciones:renderNotif,inscripcion:initReg};
+  if(fns[page])fns[page]();
+}
+
+// ══════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════
+function renderDash(){
+  const act=db.clientes.filter(c=>c.estado==='activo');
+  const n=new Date();n.setHours(0,0,0,0);
+  let pend=0,venc=0;
+  act.forEach(c=>{const d=du(npd(c));if(d>=0&&d<=5)pend++;if(d<0)venc++;});
+  const mesStart=new Date(n.getFullYear(),n.getMonth(),1).toISOString().split('T')[0];
+  const ing=db.pagos.filter(p=>p.fecha>=mesStart).reduce((s,p)=>s+Number(p.monto),0);
+  document.getElementById('s-act').textContent=act.length;
+  document.getElementById('s-tot').textContent=db.clientes.length;
+  document.getElementById('s-pend').textContent=pend;
+  document.getElementById('s-venc').textContent=venc;
+  document.getElementById('s-ing').textContent=fMoney(ing);
+  document.getElementById('s-eval').textContent=db.evaluaciones.length;
+
+  // Vencidos
+  const ov=act.filter(c=>du(npd(c))<0);
+  document.getElementById('d-venc').innerHTML=ov.length?ov.slice(0,5).map(c=>{const d=du(npd(c));return`<div class="ml-item"><div class="ava red">${initials(c.nombre)}</div><div style="flex:1"><div style="font-weight:500">${c.nombre}</div><div style="font-size:11px;color:var(--red)">${Math.abs(d)} días vencido · ${fMoney(c.monto)}</div></div><button class="btn btn-sm btn-primary" onclick='openPagoM("${c.id}")'>Cobrar</button></div>`;}).join(''):`<div class="empty" style="padding:18px"><p style="color:var(--green)">✅ Sin vencidos</p></div>`;
+
+  // Birthdays
+  const bds=db.clientes.filter(c=>{
+    if(!c.dob)return false;
+    const[,m,d]=c.dob.split('-');
+    const t=new Date(n.getFullYear(),parseInt(m)-1,parseInt(d));
+    let diff=Math.round((t-n)/86400000);if(diff<0)diff+=365;return diff<=30;
+  }).sort((a,b)=>{
+    const df=x=>{const[,m,d]=x.dob.split('-');const t=new Date(n.getFullYear(),parseInt(m)-1,parseInt(d));let diff=Math.round((t-n)/86400000);return diff<0?diff+365:diff;};
+    return df(a)-df(b);
+  });
+  document.getElementById('d-bdays').innerHTML=bds.length?bds.slice(0,5).map(c=>{const[,m,d]=c.dob.split('-');const t=new Date(n.getFullYear(),parseInt(m)-1,parseInt(d));let diff=Math.round((t-n)/86400000);if(diff<0)diff+=365;return`<div class="ml-item"><div class="ava" style="background:var(--bark)">${initials(c.nombre)}</div><div style="flex:1"><div style="font-weight:500">${c.nombre}</div><div style="font-size:11px;color:var(--muted)">${d}/${m} · en ${diff===0?'¡hoy!':diff+' días'}</div></div><button class="btn btn-sm btn-secondary" onclick='openWAM("cumple","${c.id}")'>🎂 WA</button></div>`;}).join(''):`<div class="empty" style="padding:18px"><p>Sin cumpleaños próximos</p></div>`;
+
+  // Week payments
+  const wk=act.filter(c=>{const d=du(npd(c));return d>=0&&d<=7;}).sort((a,b)=>du(npd(a))-du(npd(b)));
+  document.getElementById('d-week').innerHTML=wk.length?wk.slice(0,6).map(c=>{const d=du(npd(c));return`<div class="ml-item"><div class="ava amber">${initials(c.nombre)}</div><div style="flex:1"><div style="font-weight:500">${c.nombre}</div><div style="font-size:11px;color:var(--amber)">${d===0?'¡Hoy!':d+' días · '+fDate(npd(c))}</div></div><span style="font-size:12px;font-weight:600">${fMoney(c.monto)}</span></div>`;}).join(''):`<div class="empty" style="padding:18px"><p>Sin cobros esta semana</p></div>`;
+
+  // Recent
+  const rec=[...db.clientes].reverse().slice(0,5);
+  document.getElementById('d-recent').innerHTML=rec.length?rec.map(c=>`<div class="ml-item"><div class="ava blue">${initials(c.nombre)}</div><div style="flex:1"><div style="font-weight:500">${c.nombre}</div><div style="font-size:11px;color:var(--muted)">${fDate(c.creado)}</div></div><span class="badge ${c.estado==='activo'?'b-green':'b-red'}">${c.estado}</span></div>`).join(''):`<div class="empty" style="padding:18px"><p>Sin clientes aún</p></div>`;
+}
+
+// ══════════════════════════════════════════
+// CLIENTES
+// ══════════════════════════════════════════
+function renderClientes(s='',f=''){
+  let list=db.clientes;
+  if(s)list=list.filter(c=>c.nombre.toLowerCase().includes(s.toLowerCase())||(c.cedula||'').includes(s));
+  if(f)list=list.filter(c=>c.estado===f);
+  const tb=document.getElementById('cTbody');
+  if(!list.length){tb.innerHTML=`<tr><td colspan="7"><div class="empty"><div class="ico">👤</div><p>No hay clientes</p></div></td></tr>`;return;}
+  tb.innerHTML=list.map(c=>{
+    const d=du(npd(c));
+    let pb=c.estado!=='activo'?'<span class="badge b-gray">—</span>':d<0?`<span class="badge b-red">Vencido ${Math.abs(d)}d</span>`:d<=3?`<span class="badge b-amber">${fDate(npd(c))}</span>`:`<span class="badge b-blue">${fDate(npd(c))}</span>`;
+    const pl=db.planes.find(x=>x.id===c.planId);
+    const colNoms=(c.colaboradores||[]).map(cx=>{const col=db.colaboradores.find(x=>x.id===cx.id);return col?col.nombre.split(' ')[0]:'';}).filter(Boolean).join(', ');
+    return`<tr>
+      <td><div style="font-weight:500">${c.nombre}</div><div style="font-size:11px;color:var(--muted)">${c.wa||''}</div></td>
+      <td><span class="chip">${pl?pl.nombre:'—'}</span></td>
+      <td style="font-weight:600">${fMoney(c.monto)}</td>
+      <td>${pb}</td>
+      <td><span class="badge ${c.estado==='activo'?'b-green':'b-red'}">${c.estado}</span></td>
+      <td style="font-size:12px">${colNoms||'—'}</td>
+      <td><div style="display:flex;gap:5px">
+        <button class="ico-btn" onclick='viewCliente("${c.id}")'>👁️</button>
+        <button class="ico-btn" onclick='openEditCliente("${c.id}")' title="Editar">✏️</button>
+        <button class="ico-btn" onclick='openPagoM("${c.id}")'>💰</button>
+        <button class="ico-btn" onclick='openWAM("cobro","${c.id}")'>📱</button>
+        <button class="ico-btn" onclick='openEvalModal("${c.id}")' title="Nueva evaluación">📊</button>
+        <button class="ico-btn" onclick='toggleEst("${c.id}")'>${c.estado==='activo'?'🔴':'🟢'}</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+function toggleEst(id){
+  const c=db.clientes.find(x=>x.id===id);if(!c)return;
+  c.estado=c.estado==='activo'?'inactivo':'activo';
+  saveDB();renderClientes();showToast(`Cliente ${c.estado==='activo'?'activado':'desactivado'}`);
+}
+
+function viewCliente(id){
+  const c=db.clientes.find(x=>x.id===id);if(!c)return;
+  const pl=db.planes.find(x=>x.id===c.planId);
+  const evals=db.evaluaciones.filter(e=>e.clienteId===id).sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  const pagos=db.pagos.filter(p=>p.clienteId===id).reverse().slice(0,6);
+  const collabs=(c.colaboradores||[]).map(cx=>{const col=db.colaboradores.find(x=>x.id===cx.id);return col?`<span class="chip">${col.nombre}${cx.pct?' ('+cx.pct+'%)':''}</span>`:''}).join('');
+
+  document.getElementById('mCliNom').textContent=c.nombre;
+  document.getElementById('mCliBody').innerHTML=`
+    <div class="tabs"><button class="tab-btn active" onclick="stab('vc','info',this)">Info</button><button class="tab-btn" onclick="stab('vc','progreso',this)">Progreso InBody</button><button class="tab-btn" onclick="stab('vc','pagos',this)">Pagos</button><button class="tab-btn" onclick="stab('vc','contrato',this)">Contrato</button></div>
+    <div class="tab-c active" id="vc-tab-info">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div style="font-size:13px;line-height:2.1">
+          <div>📋 <b>Cédula:</b> ${c.cedula||'—'}</div>
+          <div>🎂 <b>Nacimiento:</b> ${fDate(c.dob)}</div>
+          <div>📱 <b>WhatsApp:</b> ${c.wa||'—'}</div>
+          <div>📧 <b>Email:</b> ${c.email||'—'}</div>
+          <div>📅 <b>Inicio:</b> ${fDate(c.creado)}</div>
+          <div>💳 <b>Día de pago:</b> ${c.dia_pago||'—'}</div>
+          <div>🩸 <b>Tipo de sangre:</b> ${c.sangre||'—'}</div>
+          <div>🚨 <b>Contacto emergencia:</b> ${c.emergNom||'—'} (${c.emergTel||'—'})</div>
+        </div>
+        <div>
+          <div style="font-size:12px;font-weight:600;color:var(--olive-dark);margin-bottom:6px">Plan & Monto</div>
+          <div style="font-size:24px;font-weight:700;color:var(--olive-dark)">${fMoney(c.monto)}<span style="font-size:12px;font-weight:400;color:var(--muted)">/mes</span></div>
+          <div style="margin-top:4px"><span class="chip">${pl?pl.nombre:'—'}</span></div>
+          <div style="font-size:12px;font-weight:600;color:var(--olive-dark);margin:12px 0 6px">Colaboradores</div>
+          ${collabs||'<span style="font-size:12px;color:var(--muted)">Sin asignar</span>'}
+          <div style="font-size:12px;font-weight:600;color:var(--olive-dark);margin:12px 0 6px">Consentimiento fotos</div>
+          <span class="badge ${c.fotoConsent==='si'?'b-green':'b-red'}">${c.fotoConsent==='si'?'✅ Sí':'❌ No'}</span>
+        </div>
+      </div>
+      ${c.condMedica||c.limitacion||c.alergia?`<div style="margin-top:14px;padding:12px;background:var(--amber-l);border-radius:var(--r-sm);border-left:3px solid var(--amber);font-size:12.5px"><b>⚠️ Información de Salud:</b><br>${c.limitacion?'Limitaciones: '+c.limitacion+'<br>':''}${c.alergia?'Alergias: '+c.alergia+'<br>':''}${c.condMedica?'Condición médica: '+c.condMedica+'<br>':''}${c.tratMedico?'Tratamiento: '+c.tratMedico:''}</div>`:''}
+    </div>
+    <div class="tab-c" id="vc-tab-progreso">
+      ${evals.length?renderInBodyCards(evals,2):'<div class="empty"><div class="ico">📊</div><p>Sin evaluaciones registradas</p><button class="btn btn-primary btn-sm" style="margin-top:10px" onclick="cm(\'mCliente\');openEvalModal(\''+id+'\')">+ Nueva Evaluación</button></div>'}
+    </div>
+    <div class="tab-c" id="vc-tab-pagos">
+      ${pagos.length?pagos.map(p=>`<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--cream-dark);font-size:13px"><div><b>${fMoney(p.monto)}</b> · ${p.metodo}</div><div style="color:var(--muted)">${fDate(p.fecha)} · ${p.registrador||'—'}</div></div>`).join(''):'<div class="empty"><p>Sin pagos registrados</p></div>'}
+    </div>
+    <div class="tab-c" id="vc-tab-contrato">
+      ${c.firma?`<div class="contract-view" style="max-height:none">${buildContractHTML(c)}<div style="margin-top:20px;border-top:1px solid #ccc;padding-top:16px"><b>Firma del Socio:</b><br><img src="${c.firma}" style="max-width:300px;height:80px;object-fit:contain;border:1px solid #eee;border-radius:8px;margin-top:8px;background:#fafafa"></div></div>`:'<div class="empty"><p>Sin contrato registrado</p></div>'}
+    </div>
+  `;
+  document.getElementById('mCliFooter').innerHTML=`
+    <button class="btn btn-secondary" onclick="cm('mCliente')">Cerrar</button>
+    <button class="btn btn-secondary" onclick="cm('mCliente');openEditCliente('${id}')">✏️ Editar</button>
+    <button class="btn btn-secondary" onclick="cm('mCliente');openWAM('cobro','${id}')">📱 WA Cobro</button>
+    <button class="btn btn-purple" onclick="cm('mCliente');openEvalModal('${id}')">📊 Nueva Evaluación</button>
+    <button class="btn btn-primary" onclick="cm('mCliente');openPagoM('${id}')">💰 Registrar Pago</button>
+  `;
+  om('mCliente');
+}
+
+// ══════════════════════════════════════════
+// INBODY EVALUACIONES
+// ══════════════════════════════════════════
+function renderEvals(){
+  const el=document.getElementById('eval-client-list');
+  el.innerHTML=db.clientes.filter(c=>c.estado==='activo').map(c=>{
+    const count=db.evaluaciones.filter(e=>e.clienteId===c.id).length;
+    return`<div style="padding:11px 16px;border-bottom:1px solid var(--cream-dark);cursor:pointer;display:flex;align-items:center;gap:9px" onclick="showEvalPanel('${c.id}')" id="ecli-${c.id}">
+      <div class="ava purple">${initials(c.nombre)}</div>
+      <div style="flex:1"><div style="font-size:13px;font-weight:500">${c.nombre}</div><div style="font-size:11px;color:var(--muted)">${count} evaluación${count!==1?'es':''}</div></div>
+    </div>`;
+  }).join('')||'<div class="empty" style="padding:20px"><p>Sin clientes activos</p></div>';
+}
+
+function filterEvalClients(s){
+  document.querySelectorAll('[id^="ecli-"]').forEach(el=>{
+    const cid=el.id.replace('ecli-','');
+    const c=db.clientes.find(x=>x.id===cid);
+    el.style.display=c&&c.nombre.toLowerCase().includes(s.toLowerCase())?'flex':'none';
+  });
+}
+
+function showEvalPanel(clienteId){
+  _evalClientId=clienteId;
+  const c=db.clientes.find(x=>x.id===clienteId);if(!c)return;
+  const evals=db.evaluaciones.filter(e=>e.clienteId===clienteId).sort((a,b)=>a.fecha.localeCompare(b.fecha));
+
+  let html=`<div class="sec-hdr"><div class="sec-title" style="font-size:17px">${c.nombre}</div><button class="btn btn-primary btn-sm" onclick='openEvalModal("${clienteId}")'>+ Nueva Evaluación</button></div>`;
+
+  if(!evals.length){
+    html+=`<div class="empty"><div class="ico">📊</div><p>Sin evaluaciones. Agrega la primera.</p></div>`;
+  } else {
+    // Progress chart weight
+    html+=renderProgressChart(evals);
+    html+=renderInBodyCards(evals.reverse(),evals.length);
+  }
+  document.getElementById('eval-panel').innerHTML=html;
+}
+
+function renderProgressChart(evals){
+  if(evals.length<2)return'';
+  const W=600,H=180,PAD=40;
+  const pesos=evals.map(e=>parseFloat(e.peso)||0);
+  const grasas=evals.map(e=>parseFloat(e.grasa)||0);
+  const min=Math.min(...pesos,...grasas)-2;
+  const max=Math.max(...pesos,...grasas)+2;
+  const range=max-min||1;
+  const n=evals.length;
+  const xStep=(W-PAD*2)/(n-1||1);
+
+  const pts=(arr)=>arr.map((v,i)=>{
+    const x=PAD+i*xStep;
+    const y=PAD+(1-(v-min)/range)*(H-PAD*2);
+    return`${x},${y}`;
+  }).join(' ');
+
+  const labels=evals.map((e,i)=>{
+    const x=PAD+i*xStep;
+    return`<text x="${x}" y="${H-8}" text-anchor="middle" font-size="9" fill="#999">${fDate(e.fecha).slice(0,5)}</text>`;
+  }).join('');
+
+  return`<div class="chart-wrap">
+    <div class="chart-title">📈 Evolución de Peso & % Grasa</div>
+    <svg class="chart" viewBox="0 0 ${W} ${H}">
+      <polyline points="${pts(pesos)}" fill="none" stroke="${getComputedStyle(document.documentElement).getPropertyValue('--olive')||'#5C6B3A'}" stroke-width="2.5" stroke-linejoin="round"/>
+      <polyline points="${pts(grasas)}" fill="none" stroke="#C0392B" stroke-width="2" stroke-linejoin="round" stroke-dasharray="4"/>
+      ${evals.map((e,i)=>{const x=PAD+i*xStep;const y=PAD+(1-(parseFloat(e.peso)-min)/range)*(H-PAD*2);return`<circle cx="${x}" cy="${y}" r="4" fill="#5C6B3A"/><text x="${x}" y="${y-8}" text-anchor="middle" font-size="9" fill="#5C6B3A" font-weight="bold">${e.peso}</text>`;}).join('')}
+      ${labels}
+      <text x="8" y="20" font-size="10" fill="#5C6B3A">— Peso (kg)</text>
+      <text x="8" y="34" font-size="10" fill="#C0392B">-- Grasa (%)</text>
+    </svg>
+  </div>`;
+}
+
+function renderInBodyCards(evals, limit=3){
+  return evals.slice(0,limit).map((ev,idx)=>{
+    const prev=evals[idx+1];
+    const delta=(key)=>{
+      if(!prev||!prev[key]||!ev[key])return'';
+      const d=(parseFloat(ev[key])-parseFloat(prev[key])).toFixed(1);
+      const isGood=(key==='grasa'||key==='visceral'||key==='cintura'||key==='umbilical'||key==='cadera'||key==='muslos')?parseFloat(d)<0:parseFloat(d)>0;
+      const cls=parseFloat(d)===0?'neut':isGood?'pos':'neg';
+      return`<span class="ib-delta ${cls}">${parseFloat(d)>0?'▲':'▼'} ${Math.abs(d)}</span>`;
+    };
+    const bar=(val,max,cls)=>{
+      const pct=Math.min(100,Math.round((parseFloat(val)||0)/max*100));
+      return`<div class="prog-bar-track"><div class="prog-bar-fill ${cls}" style="width:${pct}%"></div></div>`;
+    };
+
+    // Medidas row helper
+    const medRow=(lbl,key,unit='cm')=>ev[key]?`<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;border-bottom:1px solid var(--cream-dark);font-size:12.5px">
+      <span style="color:var(--muted);width:110px">${lbl}</span>
+      <span style="font-weight:600">${ev[key]} ${unit}</span>
+      <span style="width:60px;text-align:right">${delta(key)}</span>
+    </div>`:'';
+
+    const hasMedidas=ev.cuello||ev.pecho||ev.biceps||ev.cintura||ev.umbilical||ev.cadera||ev.muslos||ev.pantorrillas;
+    const hasInbody=ev.grasa||ev.musculo||ev.imc||ev.agua||ev.bmr||ev.visceral;
+
+    return`<div class="ib-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <div style="font-weight:600;font-size:14px">📋 ${fDate(ev.fecha)}</div>
+        <div style="display:flex;gap:6px;align-items:center">
+          ${ev.meta?`<span class="badge b-purple" title="Meta">🎯 ${ev.meta}</span>`:''}
+          <span class="badge b-blue">Evaluación</span>
+          <button class="ico-btn" onclick='deleteEval("${ev.id}")' style="font-size:11px;color:var(--red)">🗑️</button>
+        </div>
+      </div>
+      <div class="ib-date">Evaluado por: ${ev.por||'—'}${ev.estatura?' · Estatura: '+ev.estatura+' cm':''}${ev.notas?' · '+ev.notas:''}</div>
+
+      <!-- PESO DESTACADO -->
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;margin-bottom:14px">
+        ${ev.peso?`<div style="text-align:center;padding:10px;background:var(--cream);border-radius:var(--r-sm)"><div style="font-size:22px;font-weight:700;color:var(--olive-dark)">${ev.peso}<span style="font-size:11px;font-weight:400">kg</span>${delta('peso')}</div><div style="font-size:10px;color:var(--muted)">PESO</div></div>`:''}
+        ${ev.imc?`<div style="text-align:center;padding:10px;background:var(--cream);border-radius:var(--r-sm)"><div style="font-size:22px;font-weight:700;color:var(--blue)">${ev.imc}${delta('imc')}</div><div style="font-size:10px;color:var(--muted)">IMC</div></div>`:''}
+        ${ev.grasa?`<div style="text-align:center;padding:10px;background:var(--cream);border-radius:var(--r-sm)"><div style="font-size:22px;font-weight:700;color:var(--red)">${ev.grasa}<span style="font-size:11px">%</span>${delta('grasa')}</div><div style="font-size:10px;color:var(--muted)">GRASA</div></div>`:''}
+        ${ev.musculo?`<div style="text-align:center;padding:10px;background:var(--cream);border-radius:var(--r-sm)"><div style="font-size:22px;font-weight:700;color:var(--green)">${ev.musculo}<span style="font-size:11px">kg</span>${delta('musculo')}</div><div style="font-size:10px;color:var(--muted)">MÚSCULO</div></div>`:''}
+      </div>
+
+      <!-- MEDIDAS CORPORALES -->
+      ${hasMedidas?`<div style="margin-bottom:14px">
+        <div style="font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--olive);font-weight:600;margin-bottom:8px">📏 Medidas Corporales</div>
+        <div style="background:var(--cream);border-radius:var(--r-sm);overflow:hidden">
+          ${medRow('Cuello','cuello')}
+          ${medRow('Pecho','pecho')}
+          ${medRow('Bíceps','biceps')}
+          ${medRow('Cintura','cintura')}
+          ${medRow('Umbilical','umbilical')}
+          ${medRow('Cadera','cadera')}
+          ${medRow('Muslos','muslos')}
+          ${medRow('Pantorrillas','pantorrillas')}
+        </div>
+      </div>`:''}
+
+      <!-- INBODY BARRAS -->
+      ${hasInbody?`<div>
+        <div style="font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--olive);font-weight:600;margin-bottom:8px">🔬 InBody</div>
+        ${ev.grasa?`<div class="prog-bar-wrap"><span class="prog-bar-lbl">% Grasa</span>${bar(ev.grasa,50,'fat')}<span class="prog-bar-val">${ev.grasa}%</span></div>`:''}
+        ${ev.musculo?`<div class="prog-bar-wrap"><span class="prog-bar-lbl">Masa Muscular</span>${bar(ev.musculo,60,'muscle')}<span class="prog-bar-val">${ev.musculo}kg</span></div>`:''}
+        ${ev.agua?`<div class="prog-bar-wrap"><span class="prog-bar-lbl">Agua Corporal</span>${bar(ev.agua,60,'water')}<span class="prog-bar-val">${ev.agua}L</span></div>`:''}
+        ${ev.bmr?`<div class="prog-bar-wrap"><span class="prog-bar-lbl">BMR</span><div class="prog-bar-track"><div class="prog-bar-fill" style="width:${Math.min(100,Math.round(ev.bmr/2500*100))}%"></div></div><span class="prog-bar-val">${ev.bmr} kcal</span></div>`:''}
+        ${ev.visceral?`<div class="prog-bar-wrap"><span class="prog-bar-lbl">Grasa Visceral</span>${bar(ev.visceral,20,'fat')}<span class="prog-bar-val">Niv. ${ev.visceral}</span></div>`:''}
+        ${(ev.bd||ev.bi||ev.pd||ev.pi)?`<div style="margin-top:8px;padding:8px;background:var(--cream);border-radius:var(--r-sm);font-size:12px"><div style="font-size:10px;font-weight:600;color:var(--muted);margin-bottom:6px;letter-spacing:1px;text-transform:uppercase">Segmentación Muscular</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">${[['Brazo Der.',ev.bd],['Brazo Izq.',ev.bi],['Pierna Der.',ev.pd],['Pierna Izq.',ev.pi],['Tronco',ev.tronco]].filter(x=>x[1]).map(([l,v])=>`<div style="display:flex;justify-content:space-between;padding:3px 8px;background:#fff;border-radius:5px"><span style="color:var(--muted)">${l}</span><span style="font-weight:600">${v}kg</span></div>`).join('')}</div></div>`:''}
+      </div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function openEvalModal(clienteId){
+  _evalClientId=clienteId;
+  const c=db.clientes.find(x=>x.id===clienteId);
+  document.getElementById('ev-cli-id').value=clienteId;
+  document.getElementById('ev-cli-nombre').textContent=c?c.nombre:'';
+  document.getElementById('ev-fecha').value=today();
+  ['ev-peso','ev-imc','ev-grasa','ev-musculo','ev-agua','ev-visceral','ev-bmr',
+   'ev-bd','ev-bi','ev-pd','ev-pi','ev-tronco','ev-notas',
+   'ev-estatura','ev-meta','ev-limit',
+   'ev-cuello','ev-pecho','ev-biceps','ev-cintura','ev-umbilical',
+   'ev-cadera','ev-muslos','ev-pantorrillas'].forEach(id=>{
+    const el=document.getElementById(id);if(el)el.value='';
+  });
+  // Pre-fill estatura/meta/limitaciones from client if available
+  if(c){
+    if(c.estatura)document.getElementById('ev-estatura').value=c.estatura;
+    if(c.limitacion)document.getElementById('ev-limit').value=c.limitacion;
+  }
+  const sel=document.getElementById('ev-por');
+  sel.innerHTML='<option>Paola Almonte</option>'+db.colaboradores.filter(c=>c.id!=='col1').map(c=>`<option>${c.nombre}</option>`).join('');
+  om('mEval');
+}
+
+function saveEval(){
+  const cid=document.getElementById('ev-cli-id').value;
+  const fecha=document.getElementById('ev-fecha').value;
+  if(!fecha){alert('La fecha es requerida');return;}
+  const ev={
+    id:uid(),clienteId:cid,fecha,
+    por:document.getElementById('ev-por').value,
+    // Generales
+    estatura:document.getElementById('ev-estatura').value,
+    peso:document.getElementById('ev-peso').value,
+    meta:document.getElementById('ev-meta').value,
+    limit:document.getElementById('ev-limit').value,
+    // Medidas corporales (cm)
+    cuello:document.getElementById('ev-cuello').value,
+    pecho:document.getElementById('ev-pecho').value,
+    biceps:document.getElementById('ev-biceps').value,
+    cintura:document.getElementById('ev-cintura').value,
+    umbilical:document.getElementById('ev-umbilical').value,
+    cadera:document.getElementById('ev-cadera').value,
+    muslos:document.getElementById('ev-muslos').value,
+    pantorrillas:document.getElementById('ev-pantorrillas').value,
+    // InBody
+    imc:document.getElementById('ev-imc').value,
+    grasa:document.getElementById('ev-grasa').value,
+    musculo:document.getElementById('ev-musculo').value,
+    agua:document.getElementById('ev-agua').value,
+    visceral:document.getElementById('ev-visceral').value,
+    bmr:document.getElementById('ev-bmr').value,
+    bd:document.getElementById('ev-bd').value,
+    bi:document.getElementById('ev-bi').value,
+    pd:document.getElementById('ev-pd').value,
+    pi:document.getElementById('ev-pi').value,
+    tronco:document.getElementById('ev-tronco').value,
+    notas:document.getElementById('ev-notas').value,
+  };
+  db.evaluaciones.push(ev);saveDB();
+  cm('mEval');showToast('✅ Evaluación guardada');
+  if(_evalClientId)showEvalPanel(_evalClientId);
+}
+
+function deleteEval(id){
+  if(!confirm('¿Eliminar esta evaluación?'))return;
+  db.evaluaciones=db.evaluaciones.filter(e=>e.id!==id);
+  saveDB();showToast('Evaluación eliminada');
+  if(_evalClientId)showEvalPanel(_evalClientId);
+}
+
+// ══════════════════════════════════════════
+// COBROS
+// ══════════════════════════════════════════
+function renderCobros(){
+  const act=db.clientes.filter(c=>c.estado==='activo');
+  const pend=act.filter(c=>{const d=du(npd(c));return d>=0&&d<=5;}).sort((a,b)=>du(npd(a))-du(npd(b)));
+  const venc=act.filter(c=>du(npd(c))<0).sort((a,b)=>du(npd(a))-du(npd(b)));
+
+  const card=(c,t)=>{const d=du(npd(c));return`<div class="a-card ${t==='v'?'danger':'warning'}">
+    <div style="font-size:18px">${t==='v'?'🔴':'⚠️'}</div>
+    <div style="flex:1"><strong style="display:block">${c.nombre}</strong><span style="font-size:12px;color:var(--muted)">${t==='v'?Math.abs(d)+' días vencido':'Vence en '+(d===0?'¡hoy!':d+(d===1?' día':' días'))}</span><div style="font-size:12px;margin-top:2px">${fMoney(c.monto)} · Día ${c.dia_pago} de cada mes</div></div>
+    <div style="display:flex;flex-direction:column;gap:5px;align-items:flex-end">
+      <button class="btn btn-sm btn-primary" onclick='openPagoM("${c.id}")'>💰 Cobrar</button>
+      <button class="btn btn-sm btn-secondary" onclick='openWAM("cobro","${c.id}")'>📱 WA</button>
+    </div>
+  </div>`;};
+
+  document.getElementById('cob-pend').innerHTML=pend.length?pend.map(c=>card(c,'p')).join(''):`<div class="empty"><div class="ico">✅</div><p>Sin cobros pendientes</p></div>`;
+  document.getElementById('cob-venc').innerHTML=venc.length?venc.map(c=>card(c,'v')).join(''):`<div class="empty"><div class="ico">🎉</div><p>Sin cobros vencidos</p></div>`;
+  const hist=[...db.pagos].reverse();
+  document.getElementById('cob-hist-body').innerHTML=hist.length?hist.map(p=>{const c=db.clientes.find(x=>x.id===p.clienteId);return`<tr><td>${c?c.nombre:'—'}</td><td style="font-weight:600">${fMoney(p.monto)}</td><td>${fDate(p.fecha)}</td><td><span class="badge b-blue">${p.metodo}</span></td><td style="font-size:12px;color:var(--muted)">${p.registrador||'—'}</td></tr>`;}).join(''):`<tr><td colspan="5"><div class="empty"><p>Sin pagos</p></div></td></tr>`;
+}
+
+function openPagoM(cid){
+  const c=db.clientes.find(x=>x.id===cid);if(!c)return;
+  document.getElementById('p-cli').value=c.nombre;
+  document.getElementById('p-cli-id').value=cid;
+  document.getElementById('p-monto').value=c.monto||'';
+  document.getElementById('p-fecha').value=today();
+  document.getElementById('p-reg').innerHTML='<option>Recepción</option>'+db.colaboradores.map(col=>`<option>${col.nombre}</option>`).join('');
+  om('mPago');
+}
+
+function confirmarPago(){
+  const cid=document.getElementById('p-cli-id').value;
+  const monto=document.getElementById('p-monto').value;
+  const fecha=document.getElementById('p-fecha').value;
+  if(!monto||!fecha){alert('Monto y fecha requeridos');return;}
+  db.pagos.push({id:uid(),clienteId:cid,monto:parseFloat(monto),metodo:document.getElementById('p-met').value,fecha,registrador:document.getElementById('p-reg').value,nota:document.getElementById('p-nota').value});
+  saveDB();cm('mPago');showToast('✅ Pago registrado');
+  const ap=document.querySelector('.page.active').id.replace('page-','');
+  if(ap==='cobros')renderCobros();if(ap==='clientes')renderClientes();if(ap==='dashboard')renderDash();
+}
+
+// ══════════════════════════════════════════
+// COLABORADORES
+// ══════════════════════════════════════════
+function renderCollabs(){
+  const el=document.getElementById('ccGrid');
+  if(!db.colaboradores.length){el.innerHTML='<div class="empty"><p>Sin colaboradores</p></div>';return;}
+  el.innerHTML=db.colaboradores.map(col=>{
+    const cnt=db.clientes.filter(c=>(c.colaboradores||[]).some(cx=>cx.id===col.id)&&c.estado==='activo').length;
+    const cls=col.tipo==='fijo'?'sal':col.tipo==='mixto'?'mix':'';
+    const comp=col.tipo==='comision'?col.pct+'%':col.tipo==='fijo'?fMoney(col.salario):`${col.pct}% + ${fMoney(col.salario)}`;
+    return`<div class="cc ${cls}">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+        <div class="ava" style="width:40px;height:40px;font-size:15px">${initials(col.nombre)}</div>
+        <div><div style="font-weight:600;font-size:14px">${col.nombre}</div><div style="font-size:11.5px;color:var(--muted)">${col.rol||'—'}</div></div>
+      </div>
+      <div class="cc-stat"><span style="color:var(--muted)">Tipo</span><span class="badge ${col.tipo==='comision'?'b-green':col.tipo==='fijo'?'b-blue':'b-amber'}">${col.tipo}</span></div>
+      <div class="cc-stat"><span style="color:var(--muted)">Compensación</span><span style="font-weight:600">${comp}</span></div>
+      <div class="cc-stat"><span style="color:var(--muted)">Clientes activos</span><span style="font-weight:600">${cnt}</span></div>
+      <div style="display:flex;gap:7px;margin-top:11px">
+        <button class="btn btn-secondary btn-sm" onclick='openCollabModal("${col.id}")'>✏️ Editar</button>
+        <button class="btn btn-danger btn-sm" onclick='delCollab("${col.id}")'>🗑️</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openCollabModal(id){
+  _editCollabId=id||null;
+  const col=id?db.colaboradores.find(x=>x.id===id):null;
+  document.getElementById('mCollabTitle').textContent=col?'Editar Colaborador':'Nuevo Colaborador';
+  ['cl-nom','cl-rol','cl-wa','cl-pct','cl-sal'].forEach(i=>{const el=document.getElementById(i);if(el)el.value=col?col[i.replace('cl-','')]||'':'';});
+  document.getElementById('cl-nom').value=col?.nombre||'';
+  document.getElementById('cl-rol').value=col?.rol||'';
+  document.getElementById('cl-wa').value=col?.wa||'';
+  document.getElementById('cl-pct').value=col?.pct||'';
+  document.getElementById('cl-sal').value=col?.salario||'';
+  document.getElementById('cl-tipo').value=col?.tipo||'comision';
+  toggleCC();om('mCollab');
+}
+function toggleCC(){const t=document.getElementById('cl-tipo').value;document.getElementById('cl-pct-w').style.display=t==='fijo'?'none':'block';document.getElementById('cl-sal-w').style.display=(t==='fijo'||t==='mixto')?'block':'none';}
+function saveCollab(){
+  const nom=document.getElementById('cl-nom').value.trim();if(!nom){alert('Nombre requerido');return;}
+  const data={nombre:nom,rol:document.getElementById('cl-rol').value.trim(),wa:document.getElementById('cl-wa').value.trim(),tipo:document.getElementById('cl-tipo').value,pct:parseFloat(document.getElementById('cl-pct').value)||0,salario:parseFloat(document.getElementById('cl-sal').value)||0};
+  if(_editCollabId){const i=db.colaboradores.findIndex(x=>x.id===_editCollabId);if(i>=0)db.colaboradores[i]={...db.colaboradores[i],...data};}
+  else db.colaboradores.push({id:uid(),...data});
+  saveDB();cm('mCollab');renderCollabs();showToast('✅ Colaborador guardado');
+}
+function delCollab(id){if(!confirm('¿Eliminar?'))return;db.colaboradores=db.colaboradores.filter(c=>c.id!==id);saveDB();renderCollabs();}
+
+// ══════════════════════════════════════════
+// PLANES
+// ══════════════════════════════════════════
+function renderPlanes(){
+  const tb=document.getElementById('planesTbody');
+  tb.innerHTML=db.planes.map(p=>{
+    const cnt=db.clientes.filter(c=>c.planId===p.id&&c.estado==='activo').length;
+    return`<tr><td><strong>${p.nombre}</strong><div style="font-size:11.5px;color:var(--muted)">${p.desc||''}</div></td><td><span class="chip">${p.cat}</span></td><td style="font-weight:600">${fMoney(p.precio)}</td><td><span class="badge b-blue">${p.tipo}</span></td><td>${cnt}</td><td><div style="display:flex;gap:5px"><button class="ico-btn" onclick='openPlanModal("${p.id}")'>✏️</button><button class="ico-btn" onclick='delPlan("${p.id}")'style="color:var(--red)">🗑️</button></div></td></tr>`;
+  }).join('');
+}
+function openPlanModal(id){
+  _editPlanId=id||null;
+  const p=id?db.planes.find(x=>x.id===id):null;
+  document.getElementById('pl-nom').value=p?.nombre||'';document.getElementById('pl-desc').value=p?.desc||'';
+  document.getElementById('pl-cat').value=p?.cat||'Entrenamiento Personalizado';document.getElementById('pl-precio').value=p?.precio||'';document.getElementById('pl-tipo').value=p?.tipo||'mensual';
+  om('mPlan');
+}
+function savePlan(){
+  const nom=document.getElementById('pl-nom').value.trim();if(!nom){alert('Nombre requerido');return;}
+  const data={nombre:nom,desc:document.getElementById('pl-desc').value.trim(),cat:document.getElementById('pl-cat').value,precio:parseFloat(document.getElementById('pl-precio').value)||0,tipo:document.getElementById('pl-tipo').value};
+  if(_editPlanId){const i=db.planes.findIndex(x=>x.id===_editPlanId);if(i>=0)db.planes[i]={...db.planes[i],...data};}
+  else db.planes.push({id:uid(),...data});
+  saveDB();cm('mPlan');renderPlanes();showToast('✅ Plan guardado');
+}
+function delPlan(id){if(!confirm('¿Eliminar?'))return;db.planes=db.planes.filter(p=>p.id!==id);saveDB();renderPlanes();}
+
+// ══════════════════════════════════════════
+// NOTIFICACIONES
+// ══════════════════════════════════════════
+function renderNotif(){
+  const act=db.clientes.filter(c=>c.estado==='activo');
+  const n=new Date();n.setHours(0,0,0,0);
+  const cob=act.filter(c=>{const d=du(npd(c));return d>=0&&d<=5;});
+  document.getElementById('notif-cobro-list').innerHTML=cob.length?cob.map(c=>`<div class="a-card warning"><div style="flex:1"><strong style="display:block">${c.nombre}</strong><span style="font-size:12px;color:var(--muted)">Vence en ${du(npd(c))===0?'hoy':du(npd(c))+' días'} · ${fMoney(c.monto)}</span></div><button class="btn btn-sm btn-secondary" onclick='openWAM("cobro","${c.id}")'>📱</button></div>`)
+    .join(''):`<div class="empty" style="padding:20px"><p>✅ Sin cobros próximos</p></div>`;
+
+  const cumps=act.filter(c=>{if(!c.dob)return false;const[,m,d]=c.dob.split('-');const t=new Date(n.getFullYear(),parseInt(m)-1,parseInt(d));let diff=Math.round((t-n)/86400000);if(diff<0)diff+=365;return diff<=7;});
+  document.getElementById('notif-cumple-list').innerHTML=cumps.length?cumps.map(c=>`<div class="a-card success"><div class="alert-icon">🎂</div><div style="flex:1"><strong style="display:block">${c.nombre}</strong><span style="font-size:12px;color:var(--muted)">${c.dob?c.dob.slice(5).split('-').reverse().join('/'):''}</span></div><button class="btn btn-sm btn-secondary" onclick='openWAM("cumple","${c.id}")'>🎉</button></div>`)
+    .join(''):`<div class="empty" style="padding:20px"><p>Sin cumpleaños esta semana</p></div>`;
+
+  document.getElementById('tpl-cobro').value=db.plantillas.cobro;
+  document.getElementById('tpl-cumple').value=db.plantillas.cumple;
+  updatePrev();
+  document.getElementById('tpl-cobro').oninput=updatePrev;
+  document.getElementById('tpl-cumple').oninput=updatePrev;
+
+  const logs=[...db.notif_log].reverse().slice(0,30);
+  document.getElementById('notif-hist-body').innerHTML=logs.length?logs.map(l=>{const c=db.clientes.find(x=>x.id===l.clienteId);return`<tr><td>${c?c.nombre:'—'}</td><td><span class="badge ${l.tipo==='cobro'?'b-amber':'b-green'}">${l.tipo==='cobro'?'💰 Cobro':'🎂 Cumpleaños'}</span></td><td>${fDate(l.fecha)}</td></tr>`;}).join(''):`<tr><td colspan="3"><div class="empty"><p>Sin historial</p></div></td></tr>`;
+}
+
+function updatePrev(){
+  document.getElementById('prev-cobro').textContent=(document.getElementById('tpl-cobro').value||db.plantillas.cobro).replace(/{nombre}/g,'Ana').replace(/{monto}/g,'4,800').replace(/{plan}/g,'ACTIVE LIFE').replace(/{fecha}/g,'15/07/2025');
+  document.getElementById('prev-cumple').textContent=(document.getElementById('tpl-cumple').value||db.plantillas.cumple).replace(/{nombre}/g,'Ana');
+}
+function saveTpl(){db.plantillas.cobro=document.getElementById('tpl-cobro').value;db.plantillas.cumple=document.getElementById('tpl-cumple').value;saveDB();showToast('✅ Plantillas guardadas');}
+function bulkWA(tipo){
+  const act=db.clientes.filter(c=>c.estado==='activo');
+  const n=new Date();n.setHours(0,0,0,0);
+  let targets=tipo==='cobro'?act.filter(c=>{const d=du(npd(c));return d>=0&&d<=5;}):act.filter(c=>{if(!c.dob)return false;const[,m,d]=c.dob.split('-');const t=new Date(n.getFullYear(),parseInt(m)-1,parseInt(d));let diff=Math.round((t-n)/86400000);if(diff<0)diff+=365;return diff<=7;});
+  if(!targets.length){alert('Sin clientes para notificar');return;}
+  alert(`Se abrirán ${targets.length} ventana(s) de WhatsApp.`);
+  targets.forEach((c,i)=>setTimeout(()=>sendWA(tipo,c),i*900));
+}
+
+// ══════════════════════════════════════════
+// WHATSAPP
+// ══════════════════════════════════════════
+function buildMsg(tipo,c){
+  const pl=db.planes.find(x=>x.id===c.planId);
+  const tpl=tipo==='cobro'?db.plantillas.cobro:db.plantillas.cumple;
+  return tpl.replace(/{nombre}/g,c.nombre.split(' ')[0]).replace(/{monto}/g,Number(c.monto||0).toLocaleString('es-DO')).replace(/{plan}/g,pl?.nombre||'tu membresía').replace(/{fecha}/g,fDate(npd(c)));
+}
+function openWAM(tipo,cid){
+  const c=db.clientes.find(x=>x.id===cid);if(!c)return;
+  document.getElementById('wa-prev').textContent=buildMsg(tipo,c);
+  _waData={tipo,cid};om('mWA');
+}
+function doSendWA(){
+  if(!_waData)return;
+  const c=db.clientes.find(x=>x.id===_waData.cid);if(!c)return;
+  sendWA(_waData.tipo,c);cm('mWA');
+}
+function sendWA(tipo,c){
+  const msg=buildMsg(tipo,c);
+  const wa=(c.wa||'').replace(/\D/g,'');
+  window.open(`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`,'_blank');
+  db.notif_log.push({id:uid(),clienteId:c.id,tipo,fecha:today()});saveDB();
+}
+
+// ══════════════════════════════════════════
+// INSCRIPCIÓN
+// ══════════════════════════════════════════
+function initReg(){
+  // Plan grid
+  const cats=[...new Set(db.planes.map(p=>p.cat))];
+  let html='';
+  cats.forEach(cat=>{
+    const ps=db.planes.filter(p=>p.cat===cat);
+    html+=`<div style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--olive);font-weight:600;margin:14px 0 8px">${cat}</div><div class="plan-grid">`;
+    ps.forEach(p=>{html+=`<div class="plan-card" data-plan="${p.id}" onclick="selectPlan('${p.id}',${p.precio},this)"><div class="plan-cat">${p.cat}</div><div class="plan-name">${p.nombre}</div><div class="plan-desc">${p.desc||''}</div><div class="plan-price">${fMoney(p.precio)}</div></div>`;});
+    html+='</div>';
+  });
+  document.getElementById('plan-grid-reg').innerHTML=html;
+  document.getElementById('r-collabs').innerHTML='';addCR();
+  document.getElementById('r-inicio')&&(document.getElementById('r-inicio').value=today());
+  initSig();updateContract();
+}
+
+function selectPlan(id,precio,el){
+  document.querySelectorAll('.plan-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  if(!document.getElementById('r-monto').value)document.getElementById('r-monto').value=precio;
+  updateContract();
+}
+
+function addCR(){
+  const div=document.createElement('div');div.className='cr';
+  div.innerHTML=`<select onchange="updateContract()"><option value="">— Colaborador —</option>${db.colaboradores.map(c=>`<option value="${c.id}">${c.nombre}</option>`).join('')}</select><input type="number" placeholder="% comisión" min="0" max="100" style="max-width:110px" oninput="updateContract()"><button style="background:none;border:none;color:var(--red);cursor:pointer;font-size:16px" onclick="this.closest('.cr').remove()">✕</button>`;
+  document.getElementById('r-collabs').appendChild(div);
+}
+
+function getRCollabs(){return[...document.querySelectorAll('#r-collabs .cr')].map(r=>({id:r.querySelector('select').value,pct:r.querySelector('input').value})).filter(x=>x.id);}
+
+function buildContractHTML(c){
+  const pl=db.planes.find(x=>x.id===c.planId);
+  return`<h1>CONTRATO DE MEMBRESÍA</h1>
+<p>ENTRE, de una parte, <strong>Vitālia Wellness Space</strong>, entidad organizada conforme a las leyes de la República Dominicana, con domicilio en la calle 2, Plaza GHANIMA, local No.02 y No.03, del Residencial Gamundi, La Vega, representada por su propietaria <strong>PAOLA PATRICIA ALMONTE REYES</strong>, titular de la cédula No. 402-2564625-2 (en adelante <em>"EL CENTRO"</em>); y de otra parte:</p>
+<h2>DATOS DEL SOCIO/A</h2>
+<p><strong>Nombres y Apellidos:</strong> <span class="field">${c.nombre||'_______________'}</span><br>
+<strong>Nacionalidad:</strong> <span class="field">${c.nac||'___'}</span> &nbsp; <strong>Fecha de Nacimiento:</strong> <span class="field">${fDate(c.dob)}</span> &nbsp; <strong>Cédula/Pasaporte:</strong> <span class="field">${c.cedula||'_______________'}</span><br>
+<strong>Dirección:</strong> <span class="field">${c.dir||'_______________'}</span> &nbsp; <strong>Ciudad:</strong> <span class="field">${c.ciudad||'La Vega'}</span><br>
+<strong>Email:</strong> <span class="field">${c.email||'_______________'}</span> &nbsp; <strong>Celular:</strong> <span class="field">${c.wa||'_______________'}</span></p>
+<h2>DATOS DE SALUD</h2>
+<p><strong>Tipo de Sangre:</strong> <span class="field">${c.sangre||'___'}</span> &nbsp; <strong>Limitaciones:</strong> ${c.limitacion?'Sí: '+c.limitacion:'No'}<br>
+<strong>Alergias:</strong> ${c.alergia?'Sí: '+c.alergia:'No'} &nbsp; <strong>Condición médica:</strong> ${c.condMedica?'Sí: '+c.condMedica:'No'}<br>
+<strong>Tratamiento médico:</strong> ${c.tratMedico?'Sí: '+c.tratMedico:'No'}<br>
+<strong>Contacto emergencias:</strong> ${c.emergNom||'—'} (${c.emergRel||'—'}) Tel: ${c.emergTel||'—'}</p>
+<h2>SELECCIÓN DE MEMBRESÍA</h2>
+<p><strong>Plan:</strong> <span class="field">${pl?pl.nombre:'_______________'}</span><br>
+<strong>Monto:</strong> <span class="field">${fMoney(c.monto)}</span> &nbsp; <strong>Día de pago:</strong> <span class="field">${c.dia_pago||'___'}</span> de cada mes<br>
+<strong>Inscripción única:</strong> ${c.inscripcion==='si'?'RD$1,200.00':'No aplica'}</p>
+<h2>CONSENTIMIENTO DE USO DE IMÁGENES</h2>
+<p>${c.fotoConsent==='si'?'✅ <strong>SÍ</strong> doy consentimiento para uso de fotografías/vídeos en plataformas de marketing de Vitālia.':'❌ <strong>NO</strong> doy consentimiento para uso de imágenes.'}</p>
+<h2>TÉRMINOS Y CONDICIONES</h2>
+<div class="clause"><span class="clause-num">1. El Plan.</span> Los beneficios y condiciones del plan seleccionado son los establecidos en la carta del presente plan, que el Socio declara conocer y aceptar sin reserva.</div>
+<div class="clause"><span class="clause-num">2. Normas del Socio.</span> El Socio queda sometido a las Normas del Socio del Centro, que ha suscrito por documento separado y que forma parte integral de este contrato.</div>
+<div class="clause"><span class="clause-num">3. Forma de Pago.</span> El pago podrá hacerse por transferencia a las cuentas indicadas por el centro, efectivo o tarjeta.</div>
+<div class="clause"><span class="clause-num">4. Evaluaciones.</span> El Socio posee la decisión de recibir evaluaciones cada tres (3) meses. El Centro podrá actualizar el Plan Nutricional cuando lo encuentre necesario.</div>
+<div class="clause"><span class="clause-num">5. No Transferibilidad.</span> La membresía del Socio no es transferible.</div>
+<div class="clause"><span class="clause-num">6. Declaración de Salud.</span> El Socio declara encontrarse en perfecto estado de salud y apto para realizar actividad física, siendo su responsabilidad visitar a su médico mínimo anualmente.</div>
+<div class="clause"><span class="clause-num">7. Modificación de Precios.</span> El Centro podrá modificar precios en cualquier momento, notificando al Socio con 15 días de anticipación.</div>
+<div class="clause"><span class="clause-num">8. No Devoluciones.</span> El Centro no hace devoluciones ni reducciones a cuotas de membresías pagadas por el no uso de las instalaciones.</div>
+<div class="clause"><span class="clause-num">9. Vigencia.</span> La membresía tendrá vigencia indefinida, sujeta a las causales de cancelación establecidas en este contrato.</div>
+<div class="clause"><span class="clause-num">10. Legislación.</span> Este contrato se rige por las disposiciones del Derecho Común de la República Dominicana.</div>
+<p style="margin-top:20px">Yo, <span class="field">${c.nombre||'_______________'}</span>, declaro haber leído y comprendido todos los términos y condiciones del presente contrato, aceptándolos expresamente sin reserva alguna.</p>
+<p><strong>Ciudad:</strong> ${c.ciudad||'La Vega'} &nbsp;&nbsp; <strong>Fecha:</strong> ${fDate(today())}</p>`;
+}
+
+function updateContract(){
+  const nombre=document.getElementById('r-nombre')?.value||'';
+  const tmp={
+    nombre,cedula:document.getElementById('r-ced')?.value,nac:document.getElementById('r-nac')?.value,
+    dob:document.getElementById('r-dob')?.value,dir:document.getElementById('r-dir')?.value,
+    ciudad:document.getElementById('r-ciudad')?.value,email:document.getElementById('r-email')?.value,
+    wa:document.getElementById('r-wa')?.value,sangre:document.getElementById('r-sangre')?.value,
+    monto:document.getElementById('r-monto')?.value,dia_pago:document.getElementById('r-dia')?.value,
+    planId:document.querySelector('.plan-card.selected')?.dataset.plan,
+    fotoConsent:document.querySelector('input[name="r-foto"]:checked')?.value,
+    inscripcion:document.querySelector('input[name="r-inscripcion"]:checked')?.value,
+  };
+  document.getElementById('contractView').innerHTML=buildContractHTML(tmp);
+}
+
+// SIGNATURE
+function initSig(){
+  const cv=document.getElementById('sigCv');if(!cv)return;
+  const dpr=window.devicePixelRatio||1;
+  cv.width=(cv.offsetWidth||500)*dpr;cv.height=160*dpr;
+  sigCtx=cv.getContext('2d');sigCtx.scale(dpr,dpr);
+  sigCtx.strokeStyle='#1a1a1a';sigCtx.lineWidth=2.2;sigCtx.lineCap='round';sigCtx.lineJoin='round';
+  sigHasData=false;document.getElementById('sigStatus').textContent='Sin firma';
+  const pos=e=>{const r=cv.getBoundingClientRect();const s=e.touches?e.touches[0]:e;return{x:s.clientX-r.left,y:s.clientY-r.top};};
+  cv.onmousedown=cv.ontouchstart=e=>{e.preventDefault();sigDrawing=true;const p=pos(e);sigCtx.beginPath();sigCtx.moveTo(p.x,p.y);};
+  cv.onmousemove=cv.ontouchmove=e=>{e.preventDefault();if(!sigDrawing)return;const p=pos(e);sigCtx.lineTo(p.x,p.y);sigCtx.stroke();sigHasData=true;document.getElementById('sigStatus').textContent='✅ Firmado';};
+  cv.onmouseup=cv.ontouchend=()=>{sigDrawing=false;};
+}
+function clearSig(){const cv=document.getElementById('sigCv');if(!sigCtx)return;sigCtx.clearRect(0,0,cv.width,cv.height);sigHasData=false;document.getElementById('sigStatus').textContent='Sin firma';}
+function getSig(){return sigHasData?document.getElementById('sigCv').toDataURL('image/png'):null;}
+
+function saveReg(){
+  const nombre=document.getElementById('r-nombre')?.value.trim();
+  const wa=document.getElementById('r-wa')?.value.trim();
+  if(!nombre){alert('El nombre del socio es requerido');return;}
+  if(!wa){alert('El WhatsApp es requerido');return;}
+  const planSel=document.querySelector('.plan-card.selected');
+  const c={
+    id:uid(),nombre,
+    cedula:document.getElementById('r-ced').value.trim(),
+    nac:document.getElementById('r-nac').value.trim(),
+    dob:document.getElementById('r-dob').value,
+    dir:document.getElementById('r-dir').value.trim(),
+    ciudad:document.getElementById('r-ciudad').value.trim(),
+    email:document.getElementById('r-email').value.trim(),
+    wa,sangre:document.getElementById('r-sangre').value.trim(),
+    emergNom:document.getElementById('r-emerg-nom').value.trim(),
+    emergRel:document.getElementById('r-emerg-rel').value.trim(),
+    emergTel:document.getElementById('r-emerg-tel').value.trim(),
+    limitacion:document.querySelector('input[name="r-limit"]:checked')?.value==='si'?document.getElementById('r-limit-detail').value:'',
+    alergia:document.querySelector('input[name="r-alergia"]:checked')?.value==='si'?document.getElementById('r-alergia-detail').value:'',
+    condMedica:document.querySelector('input[name="r-cond"]:checked')?.value==='si'?document.getElementById('r-cond-detail').value:'',
+    tratMedico:document.querySelector('input[name="r-trat"]:checked')?.value==='si'?document.getElementById('r-trat-detail').value:'',
+    planId:planSel?.dataset.plan||null,
+    monto:parseFloat(document.getElementById('r-monto').value)||0,
+    dia_pago:parseInt(document.getElementById('r-dia').value)||1,
+    inscripcion:document.querySelector('input[name="r-inscripcion"]:checked')?.value,
+    fotoConsent:document.querySelector('input[name="r-foto"]:checked')?.value,
+    colaboradores:getRCollabs(),
+    firma:getSig(),
+    estado:'activo',
+    creado:document.getElementById('r-inicio')?.value||today()
+  };
+  db.clientes.push(c);saveDB();
+  showToast(`✅ ${nombre} inscrito/a correctamente`);
+  resetReg();go('clientes');
+}
+
+function resetReg(){
+  ['r-nombre','r-ced','r-nac','r-dob','r-dir','r-ciudad','r-email','r-wa','r-sangre','r-emerg-nom','r-emerg-rel','r-emerg-tel','r-monto','r-dia','r-inicio','r-limit-detail','r-alergia-detail','r-cond-detail','r-trat-detail'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=id==='r-nac'?'Dominicana/o':id==='r-ciudad'?'La Vega':id==='r-inicio'?today():'';});
+  document.querySelectorAll('.plan-card').forEach(c=>c.classList.remove('selected'));
+  document.querySelectorAll('input[type=radio]').forEach(r=>{if(r.value==='no'||r.value==='si'&&r.name==='r-foto')r.checked=false;if(r.value==='no')r.checked=true;});
+  ['r-limit-detail','r-alergia-detail','r-cond-detail','r-trat-detail'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';});
+  document.getElementById('r-collabs').innerHTML='';addCR();
+  clearSig();updateContract();
+}
+
+// ══════════════════════════════════════════
+// EDITAR CLIENTE
+// ══════════════════════════════════════════
+function openEditCliente(id){
+  const c=db.clientes.find(x=>x.id===id);if(!c)return;
+  document.getElementById('edit-cli-id').value=id;
+  document.getElementById('edit-nombre').value=c.nombre||'';
+  document.getElementById('edit-cedula').value=c.cedula||'';
+  document.getElementById('edit-dob').value=c.dob||'';
+  document.getElementById('edit-wa').value=c.wa||'';
+  document.getElementById('edit-email').value=c.email||'';
+  document.getElementById('edit-sangre').value=c.sangre||'';
+  document.getElementById('edit-creado').value=c.creado||'';
+  document.getElementById('edit-dia').value=c.dia_pago||'';
+  document.getElementById('edit-monto').value=c.monto||'';
+  document.getElementById('edit-enom').value=c.emergNom||'';
+  document.getElementById('edit-etel').value=c.emergTel||'';
+  // Populate plan select
+  const sel=document.getElementById('edit-plan');
+  sel.innerHTML='<option value="">— Sin plan —</option>'+db.planes.map(p=>`<option value="${p.id}" ${c.planId===p.id?'selected':''}>${p.nombre}</option>`).join('');
+  om('mEditCli');
+}
+
+function saveEditCliente(){
+  const id=document.getElementById('edit-cli-id').value;
+  const c=db.clientes.find(x=>x.id===id);if(!c)return;
+  const nombre=document.getElementById('edit-nombre').value.trim();
+  const wa=document.getElementById('edit-wa').value.trim();
+  if(!nombre){alert('El nombre es requerido');return;}
+  if(!wa){alert('El WhatsApp es requerido');return;}
+  c.nombre=nombre;
+  c.cedula=document.getElementById('edit-cedula').value.trim();
+  c.dob=document.getElementById('edit-dob').value;
+  c.wa=wa;
+  c.email=document.getElementById('edit-email').value.trim();
+  c.sangre=document.getElementById('edit-sangre').value.trim();
+  c.creado=document.getElementById('edit-creado').value;
+  c.dia_pago=parseInt(document.getElementById('edit-dia').value)||c.dia_pago;
+  c.monto=parseFloat(document.getElementById('edit-monto').value)||c.monto;
+  c.planId=document.getElementById('edit-plan').value||c.planId;
+  c.emergNom=document.getElementById('edit-enom').value.trim();
+  c.emergTel=document.getElementById('edit-etel').value.trim();
+  saveDB();cm('mEditCli');
+  renderClientes();showToast('✅ Cliente actualizado');
+}
+
+function deleteCliente(){
+  const id=document.getElementById('edit-cli-id').value;
+  const c=db.clientes.find(x=>x.id===id);if(!c)return;
+  if(!confirm(`¿Eliminar permanentemente a ${c.nombre}? Esta acción no se puede deshacer.`))return;
+  db.clientes=db.clientes.filter(x=>x.id!==id);
+  saveDB();cm('mEditCli');renderClientes();showToast('Cliente eliminado');
+}
+
+// ══════════════════════════════════════════
+// EXPORTAR / IMPORTAR
+// ══════════════════════════════════════════
+function exportData(){
+  const json = JSON.stringify(db, null, 2);
+  const blob = new Blob([json], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const fecha = new Date().toISOString().split('T')[0];
+  a.href = url;
+  a.download = `vitalia_backup_${fecha}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('💾 Datos exportados correctamente');
+}
+
+function importData(event){
+  const file = event.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e){
+    try {
+      const imported = JSON.parse(e.target.result);
+      // Validar que tiene la estructura correcta
+      if(!imported.clientes || !imported.colaboradores){
+        alert('❌ Archivo inválido. Asegúrate de usar un backup generado por Vitālia.');
+        return;
+      }
+      const totalClientes = imported.clientes.length;
+      const totalPagos = (imported.pagos||[]).length;
+      if(!confirm(`¿Importar estos datos?\n\n👤 Clientes: ${totalClientes}\n💰 Pagos: ${totalPagos}\n\n⚠️ Esto reemplazará TODOS los datos actuales del sistema.`)){
+        event.target.value='';return;
+      }
+      db = imported;
+      saveDB();
+      renderDash();
+      go('dashboard');
+      showToast(`✅ Datos importados: ${totalClientes} clientes`);
+    } catch(err){
+      alert('❌ Error leyendo el archivo: ' + err.message);
+    }
+    event.target.value='';
+  };
+  reader.readAsText(file);
+}
+
+// ══════════════════════════════════════════
+// MIGRACIÓN V1 → V2
+// ══════════════════════════════════════════
+function migrateV1(){
+  let v1;
+  try {
+    const raw = localStorage.getItem('vitalia_db');
+    if(!raw){ alert('No se encontraron datos del sistema anterior (v1).\n\nAsegúrate de abrir este archivo en el mismo navegador donde usabas el sistema anterior.'); return; }
+    v1 = JSON.parse(raw);
+  } catch(e){ alert('Error leyendo datos del v1: ' + e.message); return; }
+
+  const resumen = { clientes:0, colaboradores:0, planes:0, pagos:0, notif:0 };
+
+  // ── CLIENTES ──
+  // v1 usa: nombre, cedula, whatsapp(wa), email, nacimiento(dob), inicio(creado),
+  //         tipo_plan, dia_pago, monto, servicios(array de IDs), colaboradores, firma, estado
+  (v1.clientes||[]).forEach(c1 => {
+    if(db.clientes.find(x => x.id === c1.id)) return; // ya existe
+    // Mapear servicio v1 → plan v2: buscar por nombre aproximado
+    let planId = c1.planId || null;
+    if(!planId && c1.servicios && c1.servicios.length){
+      // v1 tenía servicios[] con IDs de v1.servicios
+      const srvId = c1.servicios[0];
+      const srvV1 = (v1.servicios||[]).find(s => s.id === srvId);
+      if(srvV1){
+        const match = db.planes.find(p => p.nombre.toLowerCase().includes(srvV1.nombre.toLowerCase().split(' ')[0]));
+        planId = match?.id || null;
+      }
+    }
+    db.clientes.push({
+      id: c1.id,
+      nombre: c1.nombre || '',
+      cedula: c1.cedula || '',
+      nac: '',
+      dob: c1.nacimiento || '',           // v1 usaba "nacimiento"
+      dir: '',
+      ciudad: 'La Vega',
+      email: c1.email || '',
+      wa: c1.whatsapp || '',              // v1 usaba "whatsapp"
+      sangre: '',
+      emergNom: '',emergRel: '',emergTel: '',
+      limitacion: '',alergia: '',condMedica: '',tratMedico: '',
+      planId,
+      monto: c1.monto || 0,
+      dia_pago: c1.dia_pago || 1,
+      inscripcion: 'no',
+      fotoConsent: 'no',
+      colaboradores: (c1.colaboradores||[]).map(cx => ({
+        id: cx.id,
+        pct: cx.pct || ''
+      })),
+      firma: c1.firma || null,
+      estado: c1.estado || 'activo',
+      creado: c1.inicio || c1.creado || today()
+    });
+    resumen.clientes++;
+  });
+
+  // ── COLABORADORES ──
+  (v1.colaboradores||[]).forEach(c1 => {
+    if(db.colaboradores.find(x => x.id === c1.id)) return;
+    db.colaboradores.push({
+      id: c1.id,
+      nombre: c1.nombre || '',
+      rol: c1.rol || '',
+      wa: c1.wa || '',
+      tipo: c1.tipo || 'comision',
+      pct: c1.pct || 0,
+      salario: c1.salario || 0
+    });
+    resumen.colaboradores++;
+  });
+
+  // ── PAGOS ──
+  (v1.pagos||[]).forEach(p1 => {
+    if(db.pagos.find(x => x.id === p1.id)) return;
+    db.pagos.push(p1);
+    resumen.pagos++;
+  });
+
+  // ── NOTIF LOG ──
+  (v1.notif_log||[]).forEach(n1 => {
+    if(db.notif_log.find(x => x.id === n1.id)) return;
+    db.notif_log.push(n1);
+    resumen.notif++;
+  });
+
+  // ── PLANTILLAS (solo si v2 está vacío) ──
+  if(v1.plantillas){
+    if(v1.plantillas.cobro) db.plantillas.cobro = v1.plantillas.cobro;
+    if(v1.plantillas.cumple) db.plantillas.cumple = v1.plantillas.cumple;
+  }
+
+  saveDB();
+  renderDash();
+
+  alert(`✅ Migración completada exitosamente.\n\n` +
+    `👤 Clientes migrados: ${resumen.clientes}\n` +
+    `🤝 Colaboradores: ${resumen.colaboradores}\n` +
+    `💰 Pagos: ${resumen.pagos}\n` +
+    `🔔 Notificaciones: ${resumen.notif}\n\n` +
+    `Revisa la sección de Clientes para verificar los datos.\n` +
+    `Si algún cliente no tiene fecha de nacimiento, edítalo con el botón ✏️.`
+  );
+}
+
+// ══════════════════════════════════════════
+// AGENDA
+// ══════════════════════════════════════════
+if(!db.agenda) db.agenda = []; // {id, clienteId, colaboradorId, planId, dia(0-6), hora('05:00'), tipo('fijo'|'unico'), semana(null|'YYYY-WW'), nota}
+
+const DIAS = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const DIAS_FULL = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+const HORARIO_M = ['05:00','06:00','07:00','08:00','09:00','10:00','11:00']; // mañana
+const HORARIO_T = ['15:00','16:00','17:00','18:00','19:00','19:30'];        // tarde
+// Pilates fijo: martes y jueves 7pm
+const PILATES_HORA = '19:00';
+const PILATES_DIAS = [2,4]; // martes=2, jueves=4
+
+const SLOT_COLORS = ['slot-c0','slot-c1','slot-c2','slot-c3','slot-c4','slot-c5'];
+const MAX_POR_HORA = 5;
+
+let agWeekOffset = 0;
+let _agEditId = null;
+
+function getWeekDates(offset=0){
+  const n = new Date();
+  const day = n.getDay(); // 0=sun
+  const monday = new Date(n);
+  monday.setDate(n.getDate() - (day===0?6:day-1) + offset*7);
+  monday.setHours(0,0,0,0);
+  const days = [];
+  for(let i=0;i<7;i++){
+    const d = new Date(monday);
+    d.setDate(monday.getDate()+i);
+    days.push(d);
+  }
+  return days;
+}
+
+function getWeekKey(date){
+  const d = new Date(date);
+  d.setHours(0,0,0,0);
+  const jan1 = new Date(d.getFullYear(),0,1);
+  const week = Math.ceil(((d-jan1)/86400000 + jan1.getDay()+1)/7);
+  return `${d.getFullYear()}-W${String(week).padStart(2,'0')}`;
+}
+
+function agWeek(dir){
+  if(dir===0) agWeekOffset=0;
+  else agWeekOffset+=dir;
+  renderAgenda();
+}
+
+function colabColor(id){
+  const idx = db.colaboradores.findIndex(c=>c.id===id);
+  return SLOT_COLORS[idx % SLOT_COLORS.length];
+}
+
+function renderAgenda(){
+  const days = getWeekDates(agWeekOffset);
+  const todayStr = today();
+
+  // Week label
+  const opts={month:'short',day:'numeric'};
+  document.getElementById('ag-week-lbl').textContent =
+    `Semana del ${days[0].toLocaleDateString('es-DO',opts)} al ${days[6].toLocaleDateString('es-DO',opts)}`;
+
+  // Legend
+  const legEl = document.getElementById('ag-legend');
+  legEl.innerHTML = db.colaboradores.map((col,i)=>
+    `<span style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600" class="${SLOT_COLORS[i%SLOT_COLORS.length]}">● ${col.nombre.split(' ')[0]}</span>`
+  ).join('');
+
+  // Detect active turno tab
+  const isTarde = document.getElementById('ag-tab-tarde').classList.contains('active');
+  const horas = isTarde ? HORARIO_T : HORARIO_M;
+  const gridId = isTarde ? 'ag-grid-tarde' : 'ag-grid-manana';
+
+  const weekKey = getWeekKey(days[0]);
+
+  // Slots for this week: fijo OR this specific week
+  function slotsFor(dia, hora){
+    return db.agenda.filter(s=>{
+      if(s.dia !== dia || s.hora !== hora) return false;
+      if(s.tipo==='fijo') return true;
+      if(s.tipo==='unico' && s.semana===weekKey) return true;
+      return false;
+    });
+  }
+
+  function slotsForColab(dia, hora, colaboradorId){
+    return slotsFor(dia, hora).filter(s=>s.colaboradorId===colaboradorId);
+  }
+
+  // Build column widths: time + 7 days
+  const colW = `60px repeat(7, 1fr)`;
+
+  let html = `<div class="agenda-grid">`;
+
+  // Header row
+  html += `<div class="ag-header" style="grid-template-columns:${colW}">`;
+  html += `<div class="ag-hcell">Hora</div>`;
+  days.forEach((d,i)=>{
+    const isToday = d.toISOString().split('T')[0]===todayStr;
+    const isPilates = PILATES_DIAS.includes(i+1) && !isTarde;
+    html += `<div class="ag-hcell" style="${isToday?'background:rgba(255,255,255,.15);':''}">
+      ${DIAS[d.getDay()]}<br>
+      <span style="font-size:13px;font-weight:700">${d.getDate()}</span>
+      ${isPilates?'<br><span style="font-size:9px;opacity:.7">🧘 Pilates</span>':''}
+    </div>`;
+  });
+  html += `</div>`;
+
+  // Time rows
+  horas.forEach(hora=>{
+    const isPilatesSlot = !isTarde && (hora==='07:00'||hora==='19:00');
+    html += `<div class="ag-row${isPilatesSlot?' pilates-row':''}" style="grid-template-columns:${colW}">`;
+    html += `<div class="ag-timecol">${hora}</div>`;
+
+    days.forEach((d,di)=>{
+      const dayOfWeek = (di+1)%7; // 1=lun...6=sab,0=dom
+      const slots = slotsFor(dayOfWeek, hora);
+      const count = slots.length;
+      // Check if ALL colaboradoras are full
+      const allFull = db.colaboradores.length > 0 && db.colaboradores.every(col =>
+        slotsForColab(dayOfWeek, hora, col.id).length >= MAX_POR_HORA
+      );
+      const isToday = d.toISOString().split('T')[0]===todayStr;
+      const isPilatesCell = PILATES_DIAS.includes(dayOfWeek) && hora===PILATES_HORA;
+
+      html += `<div class="ag-cell${isToday?' ag-today-col':''}" style="${isPilatesCell?'background:rgba(142,68,173,.06)':''}">`;
+
+      // Show per-colaboradora capacity summary
+      if(count>0){
+        const colabCounts = db.colaboradores.map(col=>{
+          const n = slotsForColab(dayOfWeek, hora, col.id).length;
+          return n>0 ? `<span style="font-size:9px;font-weight:700;margin-right:3px" class="${n>=MAX_POR_HORA?'':''}${SLOT_COLORS[db.colaboradores.indexOf(col)%SLOT_COLORS.length]}" title="${col.nombre}: ${n}/${MAX_POR_HORA}">${col.nombre.split(' ')[0][0]}: ${n}</span>` : '';
+        }).filter(Boolean).join('');
+        html += `<div style="padding:2px 4px 3px;display:flex;flex-wrap:wrap;gap:2px">${colabCounts}</div>`;
+      }
+
+      slots.forEach(s=>{
+        const cli = db.clientes.find(c=>c.id===s.clienteId);
+        const col = db.colaboradores.find(c=>c.id===s.colaboradorId);
+        const colorCls = col ? colabColor(col.id) : 'slot-c0';
+        html += `<div class="${colorCls} ag-slot" onclick='editSlot("${s.id}")'>
+          <div class="sl-name">${cli?cli.nombre.split(' ')[0]:'?'}</div>
+          <div class="sl-sub">${col?col.nombre.split(' ')[0]:'—'}${s.tipo==='fijo'?' 📌':' 1️⃣'}</div>
+        </div>`;
+      });
+
+      if(!allFull){
+        html += `<button class="ag-add" onclick='openAgModal(${dayOfWeek},"${hora}","${weekKey}")'>+</button>`;
+      }
+
+      html += `</div>`;
+    });
+
+    html += `</div>`;
+  });
+
+  html += `</div>`;
+  document.getElementById(gridId).innerHTML = html;
+}
+
+function openAgModal(dia, hora, weekKey){
+  _agEditId = null;
+  document.getElementById('ag-slot-id').value = '';
+  document.getElementById('mAgTitle').textContent = '📅 Agendar Sesión';
+  document.getElementById('ag-del-btn').style.display = 'none';
+
+  // Populate clients
+  const cSel = document.getElementById('ag-cliente');
+  cSel.innerHTML = '<option value="">— Seleccionar cliente —</option>' +
+    db.clientes.filter(c=>c.estado==='activo').map(c=>`<option value="${c.id}">${c.nombre}</option>`).join('');
+
+  // Populate colaboradores
+  const colSel = document.getElementById('ag-colab');
+  colSel.innerHTML = db.colaboradores.map(c=>`<option value="${c.id}">${c.nombre}</option>`).join('');
+
+  // Populate servicios
+  const srvSel = document.getElementById('ag-servicio');
+  srvSel.innerHTML = '<option value="">— Servicio —</option>' +
+    db.planes.map(p=>`<option value="${p.id}">${p.nombre}</option>`).join('');
+
+  // Set dia and hora
+  document.getElementById('ag-dia').value = dia;
+  populateHoras(hora);
+  document.getElementById('ag-nota').value = '';
+  document.querySelector('input[name="ag-tipo"][value="fijo"]').checked = true;
+
+  // Store weekKey for unico
+  document.getElementById('ag-slot-id').dataset.week = weekKey;
+  om('mAgenda');
+}
+
+function editSlot(id){
+  const s = db.agenda.find(x=>x.id===id);if(!s)return;
+  _agEditId = id;
+
+  document.getElementById('mAgTitle').textContent = '✏️ Editar Sesión';
+  document.getElementById('ag-del-btn').style.display = 'inline-flex';
+  document.getElementById('ag-slot-id').value = id;
+
+  const cSel = document.getElementById('ag-cliente');
+  cSel.innerHTML = '<option value="">— Seleccionar cliente —</option>' +
+    db.clientes.filter(c=>c.estado==='activo').map(c=>`<option value="${c.id}">${c.nombre}</option>`).join('');
+  cSel.value = s.clienteId;
+
+  const colSel = document.getElementById('ag-colab');
+  colSel.innerHTML = db.colaboradores.map(c=>`<option value="${c.id}">${c.nombre}</option>`).join('');
+  colSel.value = s.colaboradorId;
+
+  const srvSel = document.getElementById('ag-servicio');
+  srvSel.innerHTML = '<option value="">— Servicio —</option>' +
+    db.planes.map(p=>`<option value="${p.id}">${p.nombre}</option>`).join('');
+  srvSel.value = s.planId||'';
+
+  document.getElementById('ag-dia').value = s.dia;
+  populateHoras(s.hora);
+  document.getElementById('ag-nota').value = s.nota||'';
+  document.querySelector(`input[name="ag-tipo"][value="${s.tipo}"]`).checked = true;
+
+  om('mAgenda');
+}
+
+function populateHoras(selected){
+  const allHoras = [...HORARIO_M, ...HORARIO_T];
+  const sel = document.getElementById('ag-hora');
+  sel.innerHTML = allHoras.map(h=>`<option value="${h}" ${h===selected?'selected':''}>${h}</option>`).join('');
+}
+
+function saveSlot(){
+  const clienteId = document.getElementById('ag-cliente').value;
+  const colaboradorId = document.getElementById('ag-colab').value;
+  const dia = parseInt(document.getElementById('ag-dia').value);
+  const hora = document.getElementById('ag-hora').value;
+  const tipo = document.querySelector('input[name="ag-tipo"]:checked').value;
+  const weekKey = document.getElementById('ag-slot-id').dataset.week;
+
+  if(!clienteId){alert('Selecciona una cliente');return;}
+  if(!colaboradorId){alert('Selecciona una colaboradora');return;}
+
+  // Check capacity per colaboradora (max 5 per colab per hour)
+  const existing = db.agenda.filter(s=>{
+    if(s.dia!==dia||s.hora!==hora) return false;
+    if(s.colaboradorId!==colaboradorId) return false;
+    if(_agEditId && s.id===_agEditId) return false;
+    if(s.tipo==='fijo') return true;
+    if(s.tipo==='unico'&&s.semana===weekKey) return true;
+    return false;
+  });
+  if(existing.length >= MAX_POR_HORA){
+    const col = db.colaboradores.find(c=>c.id===colaboradorId);
+    alert(`⚠️ ${col?.nombre||'Esta colaboradora'} ya tiene ${MAX_POR_HORA} clientas a las ${hora}. No hay más espacio.`);return;
+  }
+
+  const data = {
+    clienteId, colaboradorId,
+    planId: document.getElementById('ag-servicio').value||null,
+    dia, hora, tipo,
+    semana: tipo==='unico' ? weekKey : null,
+    nota: document.getElementById('ag-nota').value.trim()
+  };
+
+  if(_agEditId){
+    const i = db.agenda.findIndex(x=>x.id===_agEditId);
+    if(i>=0) db.agenda[i] = {...db.agenda[i], ...data};
+  } else {
+    db.agenda.push({id:uid(), ...data});
+  }
+
+  saveDB(); cm('mAgenda'); renderAgenda();
+  showToast('✅ Sesión guardada');
+}
+
+function deleteSlot(){
+  if(!_agEditId) return;
+  const s = db.agenda.find(x=>x.id===_agEditId);
+  const cli = db.clientes.find(c=>c.id===s?.clienteId);
+  if(!confirm(`¿Eliminar sesión de ${cli?.nombre||'esta cliente'}?`)) return;
+  db.agenda = db.agenda.filter(x=>x.id!==_agEditId);
+  saveDB(); cm('mAgenda'); renderAgenda();
+  showToast('Sesión eliminada');
+}
+
+// ══════════════════════════════════════════
+// MOBILE NAV
+// ══════════════════════════════════════════
+function mobActive(page){
+  document.querySelectorAll('.mob-nav-btn').forEach(b=>b.classList.remove('active'));
+  const btn=document.getElementById('mn-'+page);
+  if(btn)btn.classList.add('active');
+}
+function openMobMenu(){
+  document.getElementById('mobOverlay').classList.add('open');
+  document.getElementById('mobDrawer').classList.add('open');
+}
+function closeMobMenu(){
+  document.getElementById('mobOverlay').classList.remove('open');
+  document.getElementById('mobDrawer').classList.remove('open');
+}
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+(function init(){
+  const n=new Date();
+  const days=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+  const months=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  document.getElementById('todayBadge').textContent=`${days[n.getDay()]} ${n.getDate()} ${months[n.getMonth()]} ${n.getFullYear()}`;
+  updateNet();renderDash();
+})();
+</script>
+</body>
+</html>
